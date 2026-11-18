@@ -5,9 +5,17 @@ import * as d3 from "d3"
 
 interface RotatingGlobeProps {
   className?: string
+  /** Stops auto-rotation (carousel paused, slide hidden, or reduced motion). */
+  paused?: boolean
 }
 
-export default function RotatingGlobe({ className = "" }: RotatingGlobeProps) {
+const inFocusRegion = (lng: number, lat: number) =>
+  (lng >= -18 && lng <= 52 && lat >= -35 && lat <= 37.5) || // Africa
+  (lng >= 68 && lng <= 97 && lat >= 6 && lat <= 35.5) // India
+
+export default function RotatingGlobe({ className = "", paused = false }: RotatingGlobeProps) {
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [loaded, setLoaded] = useState(false)
@@ -148,9 +156,10 @@ export default function RotatingGlobe({ className = "" }: RotatingGlobeProps) {
           projected[0] >= 0 && projected[0] <= containerWidth &&
           projected[1] >= 0 && projected[1] <= containerHeight
         ) {
+          const focus = inFocusRegion(dot.lng, dot.lat)
           context.beginPath()
-          context.arc(projected[0], projected[1], 1.1 * sf, 0, 2 * Math.PI)
-          context.fillStyle = "rgba(52, 211, 153, 0.65)"
+          context.arc(projected[0], projected[1], (focus ? 1.5 : 0.9) * sf, 0, 2 * Math.PI)
+          context.fillStyle = focus ? "rgba(251, 146, 60, 0.92)" : "rgba(52, 211, 153, 0.32)"
           context.fill()
         }
       })
@@ -167,7 +176,7 @@ export default function RotatingGlobe({ className = "" }: RotatingGlobeProps) {
 
     const loadWorldData = async () => {
       try {
-        const response = await fetch("/ne_110m_land.json")
+        const response = await fetch(`${import.meta.env.BASE_URL}ne_110m_land.json`)
         if (!response.ok) throw new Error("Failed to load land data")
         landFeatures = await response.json() as typeof landFeatures
         landFeatures!.features.forEach((feature) => {
@@ -181,13 +190,18 @@ export default function RotatingGlobe({ className = "" }: RotatingGlobeProps) {
       }
     }
 
-    const rotation: [number, number] = [0, -15]
+    // Start centred between West Africa and India; sway gently around that view
+    const rotation: [number, number] = [-38, -10]
+    projection.rotate(rotation)
     let autoRotate = true
-    const rotationSpeed = 0.18
+    const rotationSpeed = 0.08
+    let dir = -1
 
     const rotationTimer = d3.timer(() => {
-      if (autoRotate) {
-        rotation[0] += rotationSpeed
+      if (autoRotate && !pausedRef.current) {
+        rotation[0] += rotationSpeed * dir
+        if (rotation[0] < -78) dir = 1
+        if (rotation[0] > 5) dir = -1
         projection.rotate(rotation)
         render()
       }
@@ -246,7 +260,7 @@ export default function RotatingGlobe({ className = "" }: RotatingGlobeProps) {
     })
 
     canvas.addEventListener("mousedown", handleMouseDown)
-    canvas.addEventListener("wheel", handleWheel, { passive: false })
+    void handleWheel // wheel zoom disabled in hero so page scroll is never hijacked
     resizeObserver.observe(container)
 
     loadWorldData()
@@ -254,7 +268,6 @@ export default function RotatingGlobe({ className = "" }: RotatingGlobeProps) {
     return () => {
       rotationTimer.stop()
       canvas.removeEventListener("mousedown", handleMouseDown)
-      canvas.removeEventListener("wheel", handleWheel)
       resizeObserver.disconnect()
     }
   }, [])
