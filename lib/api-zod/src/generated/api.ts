@@ -8,6 +8,53 @@
 import * as zod from "zod";
 
 /**
+ * @summary List the SikaFields App Storage photo collection
+ */
+export const ListGalleryImagesQueryParams = zod.object({
+  category: zod
+    .enum([
+      "Agroforestry",
+      "Community Work",
+      "Technology",
+      "Team & Partnerships",
+    ])
+    .optional(),
+});
+
+export const ListGalleryImagesResponseItem = zod.object({
+  _id: zod.string(),
+  title: zod.string(),
+  category: zod.enum([
+    "Agroforestry",
+    "Community Work",
+    "Technology",
+    "Team & Partnerships",
+  ]),
+  description: zod.string(),
+  imageUrl: zod.string(),
+  thumbnailUrl: zod.string(),
+  alt: zod.string(),
+  location: zod.string().optional(),
+  width: zod.number(),
+  height: zod.number(),
+  featured: zod.boolean(),
+  publishedAt: zod.string(),
+});
+export const ListGalleryImagesResponse = zod.array(
+  ListGalleryImagesResponseItem,
+);
+
+/**
+ * @summary Serve an allowlisted gallery image from App Storage
+ */
+export const getGalleryImagePathIdRegExp = new RegExp("^[a-f0-9]{16}$");
+
+export const GetGalleryImageParams = zod.object({
+  id: zod.coerce.string().regex(getGalleryImagePathIdRegExp),
+  variant: zod.enum(["thumb", "full"]),
+});
+
+/**
  * Returns server health status
  * @summary Health check
  */

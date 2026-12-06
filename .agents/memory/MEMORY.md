@@ -1,3 +1,4 @@
 - [d3-geo/react-simple-maps winding bug](d3-geo-winding-mercator.md) — GeoJSON with standard RFC7946 winding can make every feature render as a full-canvas blob under geoMercator; fix by rewinding rings.
 - [Verifying reference-PDF legend/data before coding](reference-pdf-data-verification.md) — always OCR/sample actual colors and re-derive mappings from source PDFs/spreadsheets before trusting existing "illustrative" placeholder data.
 - [Hero solution claims](hero-claims.md) — distinguish the solution pathway from granted certification, a delivered credit portal, or an instant farm-qualification service.
+- [Finding App Storage collections](app-storage-collections.md) — a new default bucket does not prove user-uploaded folders are absent from other project buckets.

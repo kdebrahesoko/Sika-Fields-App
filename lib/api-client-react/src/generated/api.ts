@@ -18,7 +18,9 @@ import type {
 
 import type {
   CreateOpenaiConversationBody,
+  GalleryPhoto,
   HealthStatus,
+  ListGalleryImagesParams,
   OpenaiConversation,
   OpenaiConversationWithMessages,
   OpenaiError,
@@ -34,6 +36,200 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * @summary List the SikaFields App Storage photo collection
+ */
+export const getListGalleryImagesUrl = (params?: ListGalleryImagesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/content/gallery?${stringifiedParams}`
+    : `/api/content/gallery`;
+};
+
+export const listGalleryImages = async (
+  params?: ListGalleryImagesParams,
+  options?: RequestInit,
+): Promise<GalleryPhoto[]> => {
+  return customFetch<GalleryPhoto[]>(getListGalleryImagesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListGalleryImagesQueryKey = (
+  params?: ListGalleryImagesParams,
+) => {
+  return [`/api/content/gallery`, ...(params ? [params] : [])] as const;
+};
+
+export const getListGalleryImagesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listGalleryImages>>,
+  TError = ErrorType<void>,
+>(
+  params?: ListGalleryImagesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listGalleryImages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListGalleryImagesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listGalleryImages>>
+  > = ({ signal }) => listGalleryImages(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listGalleryImages>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListGalleryImagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listGalleryImages>>
+>;
+export type ListGalleryImagesQueryError = ErrorType<void>;
+
+/**
+ * @summary List the SikaFields App Storage photo collection
+ */
+
+export function useListGalleryImages<
+  TData = Awaited<ReturnType<typeof listGalleryImages>>,
+  TError = ErrorType<void>,
+>(
+  params?: ListGalleryImagesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listGalleryImages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListGalleryImagesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Serve an allowlisted gallery image from App Storage
+ */
+export const getGetGalleryImageUrl = (
+  id: string,
+  variant: "thumb" | "full",
+) => {
+  return `/api/content/gallery-images/${id}/${variant}`;
+};
+
+export const getGalleryImage = async (
+  id: string,
+  variant: "thumb" | "full",
+  options?: RequestInit,
+): Promise<Blob> => {
+  return customFetch<Blob>(getGetGalleryImageUrl(id, variant), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetGalleryImageQueryKey = (
+  id: string,
+  variant: "thumb" | "full",
+) => {
+  return [`/api/content/gallery-images/${id}/${variant}`] as const;
+};
+
+export const getGetGalleryImageQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGalleryImage>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  variant: "thumb" | "full",
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGalleryImage>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetGalleryImageQueryKey(id, variant);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getGalleryImage>>> = ({
+    signal,
+  }) => getGalleryImage(id, variant, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(id && variant),
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGalleryImage>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGalleryImageQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGalleryImage>>
+>;
+export type GetGalleryImageQueryError = ErrorType<void>;
+
+/**
+ * @summary Serve an allowlisted gallery image from App Storage
+ */
+
+export function useGetGalleryImage<
+  TData = Awaited<ReturnType<typeof getGalleryImage>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  variant: "thumb" | "full",
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGalleryImage>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGalleryImageQueryOptions(id, variant, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * Returns server health status
