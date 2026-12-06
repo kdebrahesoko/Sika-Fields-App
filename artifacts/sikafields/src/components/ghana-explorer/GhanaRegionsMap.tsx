@@ -87,7 +87,7 @@ export default function GhanaRegionsMap({ selectedId, onSelect }: GhanaRegionsMa
                     }}
                     tabIndex={0}
                     role="button"
-                    aria-label={`${region.name} — ${meta.label}${region.status === "Active" ? "" : " (planned)"}`}
+                    aria-label={`${region.name} — ${meta.label}${region.status === "Not in portfolio" ? "" : `, ${region.status}`}`}
                     aria-pressed={isSelected}
                     onMouseEnter={() => setHoveredId(region.id)}
                     onMouseLeave={() => setHoveredId(null)}

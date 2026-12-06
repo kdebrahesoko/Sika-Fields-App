@@ -486,6 +486,8 @@ function Navbar() {
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const [impactOpen, setImpactOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [howOpen, setHowOpen] = useState(false);
+  const [mobileHowOpen, setMobileHowOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(false);
   const [mobileImpactOpen, setMobileImpactOpen] = useState(false);
@@ -506,7 +508,8 @@ function Navbar() {
     document.getElementById("portal-cards")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const openDropdown = (name: "about" | "solutions" | "impact" | "resources" | "login") => {
+  const openDropdown = (name: "about" | "solutions" | "impact" | "resources" | "login" | "how") => {
+    setHowOpen(name === "how");
     setAboutOpen(name === "about");
     setSolutionsOpen(name === "solutions");
     setImpactOpen(name === "impact");
@@ -597,7 +600,16 @@ function Navbar() {
             </div>
           </DesktopDropdown>
 
-          <a href="#how-it-works" className="hover:text-primary transition-colors">How It Works</a>
+          <DesktopDropdown label="How It Works" isOpen={howOpen} setOpen={(v) => { if (v) openDropdown("how"); else setHowOpen(false); }}>
+            <a href="#how-it-works" onClick={() => setHowOpen(false)} className="flex flex-col px-4 py-3 text-sm hover:bg-muted hover:text-primary focus-visible:bg-muted focus-visible:outline-none transition-colors" data-testid="link-nav-how-overview">
+              <span className="font-semibold">Overview</span>
+              <span className="text-xs text-muted-foreground">Map, workflow and programme summaries</span>
+            </a>
+            <Link href="/how-it-works/project-distribution" onClick={() => setHowOpen(false)} className="flex flex-col px-4 py-3 text-sm border-t border-border/50 hover:bg-muted hover:text-primary focus-visible:bg-muted focus-visible:outline-none transition-colors" data-testid="link-nav-project-distribution">
+              <span className="font-semibold">Project Distribution</span>
+              <span className="text-xs text-muted-foreground">Programmes, districts and mapping figures</span>
+            </Link>
+          </DesktopDropdown>
 
           {/* Impact dropdown */}
           <DesktopDropdown label="Impact" isOpen={impactOpen} setOpen={(v) => { if (v) openDropdown("impact"); else setImpactOpen(false); }}>
@@ -732,7 +744,10 @@ function Navbar() {
               ))}
             </MobileAccordion>
 
-            <a href="#how-it-works" className="p-3 hover:bg-muted rounded-xl font-medium" onClick={closeAll}>How It Works</a>
+            <MobileAccordion label="How It Works" isOpen={mobileHowOpen} setOpen={setMobileHowOpen}>
+              <a href="#how-it-works" className="flex items-center gap-2 p-3 hover:bg-muted rounded-xl text-sm text-muted-foreground hover:text-primary" onClick={closeAll} data-testid="link-mobile-how-overview">Overview</a>
+              <Link href="/how-it-works/project-distribution" className="flex items-center gap-2 p-3 hover:bg-muted rounded-xl text-sm text-muted-foreground hover:text-primary" onClick={closeAll} data-testid="link-mobile-project-distribution">Project Distribution</Link>
+            </MobileAccordion>
 
             {/* Impact accordion */}
             <MobileAccordion label="Impact" isOpen={mobileImpactOpen} setOpen={setMobileImpactOpen}>
@@ -2349,10 +2364,10 @@ function HowItWorks() {
   ];
 
   const buyerSteps = [
-    { title: "Browse Projects", desc: "Explore verified agroforestry projects across Africa & India with full transparency.", icon: <Globe className="w-6 h-6 text-white" /> },
-    { title: "Purchase Credits", desc: "Buy Gold Standard-certified credits with instant registry confirmation.", icon: <DollarSign className="w-6 h-6 text-white" /> },
-    { title: "Track Impact", desc: "Live dashboard showing farm-level data, satellite imagery, and farmer earnings.", icon: <BarChart2 className="w-6 h-6 text-white" /> },
-    { title: "Report Results", desc: "Auto-generate ESG reports and retirement certificates for compliance.", icon: <FileText className="w-6 h-6 text-white" /> },
+    { title: "Explore Programmes", desc: "Review SAMS, GSRAM and MGSSAMS, their methodologies and current development stages.", icon: <Globe className="w-6 h-6 text-white" /> },
+    { title: "Discuss Participation", desc: "Contact the team about partnership opportunities and future credit availability.", icon: <DollarSign className="w-6 h-6 text-white" /> },
+    { title: "Review Evidence", desc: "Explore reported farm mapping and the monitoring requirements for each methodology.", icon: <BarChart2 className="w-6 h-6 text-white" /> },
+    { title: "Confirm Milestones", desc: "Credit purchases and reporting depend on the applicable registration, verification and issuance processes.", icon: <FileText className="w-6 h-6 text-white" /> },
   ];
 
   return (
@@ -2361,7 +2376,7 @@ function HowItWorks() {
         <div className="text-center max-w-3xl mx-auto mb-14">
           <h2 className="text-primary font-semibold tracking-wide uppercase text-sm mb-3">How It Works</h2>
           <h3 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-6">How SikaFields Works<br className="hidden md:block" /> Across Ghana</h3>
-          <p className="text-muted-foreground text-lg">SikaFields combines satellite monitoring, field verification, AI and international carbon standards to help farmers generate verified carbon credits.</p>
+          <p className="text-muted-foreground text-lg">Three programmes across seven Ghanaian regions combine agroforestry and regenerative agriculture with farm mapping and methodology-specific monitoring. Explore reported progress toward a 160,000-hectare development target.</p>
         </div>
 
         <GhanaExplorerSection />
