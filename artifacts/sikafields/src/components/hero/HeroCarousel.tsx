@@ -31,6 +31,8 @@ const SLIDES = [
 
 export default function HeroCarousel() {
   const [active, setActive] = useState(0);
+  const [primaryImageLoaded, setPrimaryImageLoaded] = useState(false);
+  const [secondaryImageReady, setSecondaryImageReady] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -55,17 +57,22 @@ export default function HeroCarousel() {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // preload second slide's photo
+  // Let the primary hero image render first; fetch the next slide during idle time.
   useEffect(() => {
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.href = SLIDES[1].img;
-    link.setAttribute("imagesrcset", `${SLIDES[1].imgSm} 900w, ${SLIDES[1].img} 1920w`);
-    link.setAttribute("imagesizes", "100vw");
-    document.head.appendChild(link);
-    return () => link.remove();
-  }, []);
+    if (!primaryImageLoaded || secondaryImageReady) return;
+
+    const timer = window.setTimeout(() => {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.decoding = "async";
+      image.srcset = `${SLIDES[1].imgSm} 900w, ${SLIDES[1].img} 1920w`;
+      image.sizes = "100vw";
+      image.onload = () => setSecondaryImageReady(true);
+      image.src = SLIDES[1].img;
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [primaryImageLoaded, secondaryImageReady]);
 
   const playbackPaused = userPaused || (reducedMotion && !allowReducedAutoplay);
   const suspended = playbackPaused || hovered || focused;
@@ -114,7 +121,7 @@ export default function HeroCarousel() {
       id="hero"
       aria-roledescription="carousel"
       aria-label="SikaFields introduction"
-      className="relative isolate overflow-hidden bg-[hsl(160_30%_5%)] text-white"
+      className="relative isolate overflow-hidden bg-[hsl(160_30%_12%)] text-white"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -134,35 +141,31 @@ export default function HeroCarousel() {
           )}
         >
           <img
-            src={s.img}
-            srcSet={`${s.imgSm} 900w, ${s.img} 1920w`}
-            sizes="100vw"
+            src={i === 0 || i === active || secondaryImageReady ? s.img : undefined}
+            srcSet={i === 0 || i === active || secondaryImageReady ? `${s.imgSm} 900w, ${s.img} 1920w` : undefined}
+            sizes={i === 0 || i === active || secondaryImageReady ? "100vw" : undefined}
             alt=""
             loading={i === 0 ? "eager" : "lazy"}
             fetchPriority={i === 0 ? "high" : "low"}
             decoding="async"
+            onLoad={() => {
+              if (i === 0) setPrimaryImageLoaded(true);
+              if (i === 1) setSecondaryImageReady(true);
+            }}
             className={cn(
-              "h-full w-full object-cover",
+              "h-full w-full object-cover brightness-[1.08]",
               s.position,
               !reducedMotion && "transition-transform duration-[8000ms] ease-out",
               !reducedMotion && (i === active ? "scale-[1.06]" : "scale-100"),
             )}
           />
           {/* legibility gradients */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(160_35%_4%/0.92)] via-[hsl(160_35%_5%/0.62)] to-[hsl(160_35%_5%/0.25)]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(160_35%_4%/0.95)] via-transparent to-[hsl(160_35%_4%/0.55)]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(160_35%_7%/0.48)] via-[hsl(160_35%_7%/0.22)] to-[hsl(160_35%_7%/0.06)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(160_35%_7%/0.32)] via-transparent to-[hsl(160_35%_7%/0.14)]" />
         </div>
       ))}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-        }}
-      />
 
-      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-7xl flex-col px-4 pb-10 pt-28 sm:px-6 lg:px-8 lg:pt-32">
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-7xl flex-col px-4 pb-7 pt-28 sm:px-6 lg:px-8 lg:pt-32">
         {/* Slides stacked in one grid cell: tallest slide sets height, no jump */}
         <div className="grid flex-1 items-center">
           {SLIDES.map((s, i) => {
@@ -195,8 +198,8 @@ export default function HeroCarousel() {
         </div>
 
         {/* Controls */}
-        <div className="order-first mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-5">
-          <div role="tablist" aria-label="Hero slides" className="flex gap-6 sm:gap-10">
+        <div className="mt-6 flex flex-col items-center justify-center gap-4 border-t border-white/15 pt-5">
+          <div role="tablist" aria-label="Hero slides" className="flex justify-center gap-6 sm:gap-10">
             {SLIDES.map((s, i) => {
               const isActive = i === active;
               return (
@@ -239,7 +242,7 @@ export default function HeroCarousel() {
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             <span className="sr-only" aria-live={suspended ? "polite" : "off"} aria-atomic="true">
               Slide {active + 1} of {SLIDES.length}: {SLIDES[active].tab}
             </span>
