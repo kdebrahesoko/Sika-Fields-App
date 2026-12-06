@@ -44,3 +44,6 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[objectStorage]
+defaultBucketID = "replit-objstore-229d9588-3fa3-44c1-b189-f9ccae78143b"
