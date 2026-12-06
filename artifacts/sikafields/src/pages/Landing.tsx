@@ -223,7 +223,7 @@ const RESOURCES_FAQ_LINKS = [
 
 const ABOUT_COMPANY_LINKS = [
   { label: "Our Mission", href: "#about", icon: <Target className="w-4 h-4 text-primary" />, desc: "Reducing emissions, empowering farmers" },
-  { label: "Company Overview", href: "#about", icon: <BookOpen className="w-4 h-4 text-accent" />, desc: "Esoko spinout · 17 years of field infrastructure" },
+  { label: "Company Overview", href: "#about", icon: <BookOpen className="w-4 h-4 text-accent" />, desc: "Esoko spinout · 18 years of field infrastructure" },
   { label: "Gallery", href: "#gallery", icon: <Images className="w-4 h-4 text-primary" />, desc: "Our impact in photos — field, farm & community" },
   { label: "Market Opportunity", href: "#market-opportunity", icon: <TrendingUp className="w-4 h-4 text-secondary" />, desc: "Africa holds 30%+ of global removal potential" },
   { label: "Partners & Certifications", href: "#about", icon: <HeartHandshake className="w-4 h-4 text-primary" />, desc: "Open Forest Protocol & Verra" },
@@ -358,14 +358,11 @@ function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         <a href="/" className="flex items-center">
           <img
-            src="/sikafields-logo-new.png"
+            src={`${import.meta.env.BASE_URL}sikafields-logo-${scrolled ? "dark" : "light"}.png`}
             alt="SikaFields"
-            className="h-9 w-auto object-contain transition-all duration-300"
-            style={{
-              filter: scrolled
-                ? "drop-shadow(0 1px 2px rgba(0,0,0,0.5)) brightness(0.9)"
-                : "drop-shadow(0 2px 8px rgba(0,0,0,0.3))"
-            }}
+            width={2048}
+            height={547}
+            className="h-10 w-auto object-contain"
           />
         </a>
 
@@ -783,7 +780,7 @@ function AboutSection() {
   const partners = ["Open Forest Protocol", "Treeeconomy", "Esoko", "Google Earth"];
 
   return (
-    <section id="about" className="py-24 bg-card">
+    <section id="about" className="scroll-mt-24 py-24 bg-card">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Mission */}
         <div className="grid lg:grid-cols-2 gap-16 items-center mb-20">
@@ -795,12 +792,22 @@ function AboutSection() {
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary font-semibold text-sm mb-6 border border-primary/20">
               <Info className="w-4 h-4" /> About SikaFields
             </div>
-            <h2 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-6">
-              Our mission is to <span className="text-primary">reduce greenhouse gas emissions</span> while creating economic empowerment.
+            <h2 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-4">
+              Mission and <span className="text-primary">Vision</span>
             </h2>
-            <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-              For farmers and rural communities across Africa, we bridge the gap between the fields and global carbon markets — bringing science-backed impact where it matters most.
+            <p className="text-sm font-semibold tracking-widest uppercase text-muted-foreground mb-6">
+              Our purpose and long-term ambition
             </p>
+            <div className="space-y-5 mb-8">
+              <div className="border-l-4 border-primary pl-5">
+                <h3 className="text-sm font-bold tracking-widest uppercase text-primary mb-2">Mission</h3>
+                <p className="text-lg text-foreground/85 leading-relaxed">We harness technology to turn smallholder farms into verified carbon sinks—unlocking global finance, restoring ecosystems, and driving Africa’s climate resilience.</p>
+              </div>
+              <div className="border-l-4 border-accent pl-5">
+                <h3 className="text-sm font-bold tracking-widest uppercase text-primary mb-2">Vision</h3>
+                <p className="text-lg text-foreground/85 leading-relaxed">To lead Africa’s climate transformation by building the most trusted platform for nature-based carbon solutions at scale.</p>
+              </div>
+            </div>
             <div className="space-y-4 mb-8">
               <div className="p-5 bg-muted/60 rounded-2xl border border-border">
                 <div className="flex items-start gap-3">
@@ -842,80 +849,24 @@ function AboutSection() {
             </div>
           </motion.div>
 
-          {/* Visual: real farming photo + floating stat cards */}
+          {/* Team photo supplied by SikaFields */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="relative h-[480px]"
+            className="overflow-hidden rounded-3xl border border-border bg-background shadow-xl"
           >
-            {/* Photo */}
-            <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl">
               <img
-                src="/about-farming.jpg"
-                alt="Farmer planting a seedling in Ghana"
-                className="w-full h-full object-cover"
+                src={`${import.meta.env.BASE_URL}sikafields-team.webp`}
+                alt="SikaFields team gathered outdoors beside a building and palm trees"
+                width={1024}
+                height={768}
+                className="w-full h-auto"
               />
-              {/* Soft dark gradient at top and bottom for card readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10 rounded-3xl" />
+            <div className="px-6 py-5">
+              <p className="font-display font-bold text-foreground">The SikaFields team</p>
+              <p className="mt-1 text-sm text-muted-foreground">Technology, nature and people working toward Africa’s climate resilience.</p>
             </div>
-
-            {/* Bottom caption strip */}
-            <div className="absolute bottom-0 left-0 right-0 px-6 py-4 flex items-center gap-3">
-              <div className="flex-1 min-w-0">
-                <p className="text-white font-semibold text-sm leading-tight">Smallholder farmer, Ghana</p>
-                <p className="text-white/60 text-xs">Planting carbon-sequestering trees on enrolled land</p>
-              </div>
-              <div className="shrink-0 flex items-center gap-1.5 bg-white/15 backdrop-blur rounded-full px-3 py-1.5">
-                <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-white text-xs font-semibold">Live Program</span>
-              </div>
-            </div>
-
-            {/* Floating stat — top-left */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity }}
-              className="absolute top-5 left-5 bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl flex items-center gap-3"
-            >
-              <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Active Operations</p>
-                <p className="font-bold text-gray-900 text-sm">4 Countries</p>
-              </div>
-            </motion.div>
-
-            {/* Floating stat — top-right */}
-            <motion.div
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 5, repeat: Infinity, delay: 1 }}
-              className="absolute top-5 right-5 bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl flex items-center gap-3"
-            >
-              <div className="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-secondary" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Registered Under</p>
-                <p className="font-bold text-gray-900 text-sm">DIFC · Dubai</p>
-              </div>
-            </motion.div>
-
-            {/* Floating stat — mid-right */}
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, delay: 0.7 }}
-              className="absolute top-1/2 -translate-y-1/2 right-5 bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl flex items-center gap-3"
-            >
-              <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                <DollarSign className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Avg Farmer Earn</p>
-                <p className="font-bold text-gray-900 text-sm">+$520/year</p>
-              </div>
-            </motion.div>
           </motion.div>
         </div>
 
@@ -966,10 +917,10 @@ function AboutSection() {
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-5">
               Full-lifecycle credits backed by{" "}
-              <span className="text-primary">17 years of field infrastructure</span>
+              <span className="text-primary">18 years of field infrastructure</span>
             </h2>
             <p className="text-muted-foreground text-lg leading-relaxed">
-              A spinout of Esoko, SikaFields leverages 17 years of digital agri-infrastructure and direct access to 2 million verified smallholder farmers to manage the complete carbon credit lifecycle — from enrollment through MRV, registry issuance, and transparent benefit distribution.
+              A spinout of Esoko, SikaFields leverages 18 years of digital agri-infrastructure and direct access to 2 million verified smallholder farmers to manage the complete carbon credit lifecycle — from enrollment through MRV, registry issuance, and transparent benefit distribution.
             </p>
           </motion.div>
 
@@ -980,7 +931,7 @@ function AboutSection() {
                 icon: <SatelliteDish className="w-5 h-5" />,
                 color: "bg-primary/10 text-primary border-primary/15",
                 title: "Esoko Foundation",
-                body: "Built on 17 years of mobile field infrastructure with direct access to 2M+ verified smallholder farmers across Africa and India.",
+                body: "Built on 18 years of mobile field infrastructure with direct access to 2M+ verified smallholder farmers across Africa and India.",
               },
               {
                 icon: <Smartphone className="w-5 h-5" />,
@@ -3016,7 +2967,7 @@ function Footer() {
 
           {/* Brand + social */}
           <div className="col-span-2 lg:col-span-2">
-            <img src="/sikafields-logo-new.png" alt="SikaFields" className="h-10 w-auto mb-5" />
+            <img src={`${import.meta.env.BASE_URL}sikafields-logo-light.png`} alt="SikaFields" width={2048} height={547} className="h-10 w-auto mb-5" />
             <p className="text-white/40 text-sm max-w-xs mb-7 leading-relaxed">
               Empowering smallholder farmers to participate in global carbon markets. Science-backed, community-powered.
             </p>
