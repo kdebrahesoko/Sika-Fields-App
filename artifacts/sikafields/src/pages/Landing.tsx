@@ -11,13 +11,11 @@ import {
   Lightbulb, Info, Phone, Mail, Clock, Send, Loader2, Linkedin, Images,
   LayoutDashboard, Apple, Play, ArrowUpRight
 } from "lucide-react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
-import { Show, useUser, useClerk } from "@clerk/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useIsAdmin } from "@/lib/auth";
-import { LogOut, UserCircle } from "lucide-react";
 import HeroCarousel from "@/components/hero/HeroCarousel";
 import GallerySection from "@/components/GallerySection";
 import EventsSection from "@/components/EventsSection";
@@ -317,168 +315,6 @@ function MobileAccordion({ label, children, isOpen, setOpen }: {
   );
 }
 
-function NavbarAuthSlot({ scrolled, isOpen, setOpen }: {
-  scrolled: boolean;
-  isOpen: boolean;
-  setOpen: (v: boolean) => void;
-}) {
-  const { user } = useUser();
-  const { signOut } = useClerk();
-  const { isAdmin } = useIsAdmin();
-  const [, navigate] = useLocation();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [isOpen, setOpen]);
-
-  return (
-    <>
-      <Show when="signed-out">
-        <button
-          onClick={() => navigate("/sign-in")}
-          className={cn(
-            "font-semibold px-3 py-2 text-sm transition-colors",
-            scrolled ? "text-foreground/70 hover:text-foreground" : "text-white hover:text-white/80"
-          )}
-        >
-          Log In
-        </button>
-      </Show>
-      <Show when="signed-in">
-        <div className="relative" ref={ref}>
-          <button
-            onClick={() => setOpen(!isOpen)}
-            className={cn(
-              "flex items-center gap-2 rounded-full transition-all",
-              scrolled ? "hover:ring-2 hover:ring-primary/30" : "hover:ring-2 hover:ring-white/30"
-            )}
-          >
-            {user?.imageUrl ? (
-              <img src={user.imageUrl} alt={user.firstName ?? "User"} className="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-sm" />
-            ) : (
-              <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm ring-2 ring-white shadow-sm">
-                {(user?.firstName?.[0] ?? user?.primaryEmailAddress?.emailAddress?.[0] ?? "U").toUpperCase()}
-              </div>
-            )}
-          </button>
-          <AnimatePresence>
-            {isOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -8, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.96 }}
-                transition={{ duration: 0.15 }}
-                className="absolute right-0 top-full mt-2 w-64 bg-white border border-border rounded-2xl shadow-xl overflow-hidden z-50"
-              >
-                <div className="px-4 py-3 border-b border-border bg-muted/40">
-                  <p className="text-sm font-semibold text-foreground truncate">
-                    {[user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Signed in"}
-                  </p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {user?.primaryEmailAddress?.emailAddress}
-                  </p>
-                  {isAdmin && (
-                    <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                      Admin
-                    </span>
-                  )}
-                </div>
-                {isAdmin && (
-                  <>
-                    <button
-                      onClick={() => { setOpen(false); navigate("/admin/posts"); }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted hover:text-primary transition-colors text-left"
-                    >
-                      <Newspaper className="w-4 h-4 text-primary" />
-                      Manage Posts
-                    </button>
-                    <button
-                      onClick={() => { setOpen(false); navigate("/admin/users"); }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted hover:text-primary transition-colors text-left border-t border-border"
-                    >
-                      <UserCircle className="w-4 h-4 text-accent" />
-                      Manage Users
-                    </button>
-                  </>
-                )}
-                <button
-                  onClick={() => { setOpen(false); void signOut({ redirectUrl: import.meta.env.BASE_URL || "/" }); }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-red-50 hover:text-red-600 transition-colors text-left border-t border-border"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign Out
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </Show>
-    </>
-  );
-}
-
-function MobileAuthSlot({ onClose }: { onClose: () => void }) {
-  const { user } = useUser();
-  const { signOut } = useClerk();
-  const { isAdmin } = useIsAdmin();
-  const [, navigate] = useLocation();
-
-  return (
-    <>
-      <Show when="signed-out">
-        <button
-          onClick={() => { onClose(); navigate("/sign-in"); }}
-          className="w-full p-3 hover:bg-muted rounded-xl font-medium text-left flex items-center gap-2"
-        >
-          <UserCircle className="w-4 h-4 text-primary" />
-          Log In
-        </button>
-      </Show>
-      <Show when="signed-in">
-        <div className="px-3 py-3 border border-border rounded-xl bg-muted/30">
-          <div className="flex items-center gap-3 mb-2">
-            {user?.imageUrl ? (
-              <img src={user.imageUrl} alt="" className="w-9 h-9 rounded-full object-cover" />
-            ) : (
-              <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
-                {(user?.firstName?.[0] ?? "U").toUpperCase()}
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold truncate">
-                {[user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Account"}
-              </p>
-              <p className="text-xs text-muted-foreground truncate">{user?.primaryEmailAddress?.emailAddress}</p>
-            </div>
-          </div>
-          {isAdmin && (
-            <div className="space-y-1 mt-2">
-              <button onClick={() => { onClose(); navigate("/admin/posts"); }} className="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-white text-sm font-medium">
-                <Newspaper className="w-4 h-4 text-primary" /> Manage Posts
-              </button>
-              <button onClick={() => { onClose(); navigate("/admin/users"); }} className="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-white text-sm font-medium">
-                <UserCircle className="w-4 h-4 text-accent" /> Manage Users
-              </button>
-            </div>
-          )}
-          <button
-            onClick={() => { onClose(); void signOut({ redirectUrl: import.meta.env.BASE_URL || "/" }); }}
-            className="w-full mt-2 flex items-center justify-center gap-2 p-2 rounded-lg border border-border hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-sm font-semibold transition-colors"
-          >
-            <LogOut className="w-4 h-4" /> Sign Out
-          </button>
-        </div>
-      </Show>
-    </>
-  );
-}
-
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -492,8 +328,6 @@ function Navbar() {
   const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(false);
   const [mobileImpactOpen, setMobileImpactOpen] = useState(false);
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [mobileLoginOpen, setMobileLoginOpen] = useState(false);
   const { isAdmin } = useIsAdmin();
 
   useEffect(() => {
@@ -508,13 +342,12 @@ function Navbar() {
     document.getElementById("portal-cards")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const openDropdown = (name: "about" | "solutions" | "impact" | "resources" | "login" | "how") => {
+  const openDropdown = (name: "about" | "solutions" | "impact" | "resources" | "how") => {
     setHowOpen(name === "how");
     setAboutOpen(name === "about");
     setSolutionsOpen(name === "solutions");
     setImpactOpen(name === "impact");
     setResourcesOpen(name === "resources");
-    setLoginOpen(name === "login");
   };
 
   return (
@@ -705,11 +538,6 @@ function Navbar() {
             <Languages className="w-4 h-4" />
             <span className="font-medium">EN</span>
           </div>
-          <NavbarAuthSlot
-            scrolled={scrolled}
-            isOpen={loginOpen}
-            setOpen={(v) => { if (v) openDropdown("login"); else setLoginOpen(false); }}
-          />
           <Button
             className="font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/30"
             onClick={scrollToPortalSection}
@@ -815,7 +643,6 @@ function Navbar() {
             </MobileAccordion>
 
             <div className="mt-4 pt-4 border-t border-border space-y-2">
-              <MobileAuthSlot onClose={closeAll} />
               <Button className="w-full" onClick={scrollToPortalSection}>Get Started</Button>
             </div>
           </motion.div>
@@ -827,37 +654,6 @@ function Navbar() {
 
 function HeroSection() {
   return <HeroCarousel />;
-}
-
-function LiveStats() {
-  const stats = [
-    { label: "Farmers Enrolled", value: 47000, suffix: "+", icon: <Sprout className="w-5 h-5 text-primary" /> },
-    { label: "Tonnes CO₂ Sequestered", value: 2.3, suffix: "M", decimals: 1, icon: <Wind className="w-5 h-5 text-accent" /> },
-    { label: "Farmer Earnings", prefix: "$", value: 18.4, suffix: "M", decimals: 1, icon: <LineChart className="w-5 h-5 text-secondary" /> },
-    { label: "Verification Rate", value: 98, suffix: "%", icon: <ShieldCheck className="w-5 h-5 text-primary" /> },
-  ];
-
-  return (
-    <section className="py-12 bg-card border-y border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
-          {stats.map((stat, idx) => (
-            <div key={idx} className="flex flex-col items-center sm:items-start text-center sm:text-left">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="p-2 bg-muted rounded-lg">{stat.icon}</div>
-                <span className="text-sm font-medium text-muted-foreground">{stat.label}</span>
-              </div>
-              <div className="text-3xl md:text-5xl font-display font-bold text-foreground tracking-tight">
-                {stat.prefix}
-                <CountUp end={stat.value} duration={2.5} decimals={stat.decimals || 0} enableScrollSpy scrollSpyOnce />
-                {stat.suffix}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
 }
 
 function AppDownloadAndPortalsSection() {
@@ -1785,7 +1581,7 @@ function LeadershipSection() {
       border: "#bbf7d0",
       headline: "The engine room. Where every carbon farm starts.",
       updates: [
-        "47,000+ farmers enrolled across the Western, Northern, and Volta regions",
+        "Field teams support farmer enrolment and follow up across project areas.",
         "127 community field coordinators trained in Q1 2026",
         "Farm-level MRV audits running every 90 days with satellite + ground-truth checks",
       ],
@@ -2085,11 +1881,6 @@ function LeadershipSection() {
 
 function TrustWallSection() {
   const proofs = [
-    { type: "stat", category: "Farmers Enrolled", headline: "47,000+", sub: "Verified smallholder farmers enrolled — primarily across Ghana's Ashanti, Brong-Ahafo, Northern and Upper East regions", color: "#16a34a", bg: "#f0faf4", border: "#bbf7d0", owners: [{ name: "Daniel Asare-Kyei", role: "CEO", bgPos: "0% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Charlotte Owusu-Ansah", role: "CTAO", bgPos: "0% 82%", bgSize: "320% 265%", img: "leadership" }] },
-    { type: "stat", category: "Tonnes CO₂ Sequestered", headline: "47,000+", sub: "Verified tonnes of CO₂ sequestered across enrolled plots — measured by satellite and validated by independent verifiers", color: "#0f766e", bg: "#f0fdfa", border: "#99f6e4", owners: [{ name: "Valentijn Venus", role: "CPRO", bgPos: "100% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Vijay Palat", role: "CSSO", bgPos: "47% 82%", bgSize: "320% 265%", img: "leadership" }] },
-    { type: "stat", category: "Farmer Earnings", headline: "2.3M", sub: "GHS 2.3M disbursed directly to farmer wallets via MTN MoMo and Vodafone Cash — 60% of carbon revenue returned to growers", color: "#b45309", bg: "#fffbeb", border: "#fde68a", owners: [{ name: "William Osei Agyemang", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Charlotte Owusu-Ansah", role: "CTAO", bgPos: "0% 82%", bgSize: "320% 265%", img: "leadership" }] },
-    { type: "stat", category: "Carbon Revenue", headline: "$18.4M", sub: "Carbon revenue generated across verified agroforestry projects — distributed to farmers, operations, and reinvested in expansion", color: "#ca8a04", bg: "#fefce8", border: "#fde68a", owners: [{ name: "William Osei Agyemang", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Derrick Adu Gyamfi", role: "Capital Advisor", bgPos: "0% 42%", bgSize: "320% 340%", img: "advisory" }] },
-    { type: "cert", category: "Verification Rate", headline: "98%", sub: "Plot-level verification accuracy confirmed across 47,000+ enrolled plots — satellite cross-referenced with field agent ground-truth data", color: "#7c3aed", bg: "#faf5ff", border: "#e9d5ff", owners: [{ name: "Valentijn Venus", role: "CPRO", bgPos: "100% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Dr. Cheryl Sterling", role: "Policy Advisor", bgPos: "50% 42%", bgSize: "320% 340%", img: "advisory" }] },
     { type: "cert", category: "Regulatory", headline: "DIFC Registered", sub: "Dubai International Financial Centre entity — enabling institutional access to Gulf and EU compliance buyers", color: "#0891b2", bg: "#f0f9ff", border: "#bae6fd", owners: [{ name: "William Osei Agyemang", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Vijay Palat", role: "CSSO", bgPos: "47% 82%", bgSize: "320% 265%", img: "leadership" }] },
     { type: "cert", category: "Farmer Retention", headline: "96%", sub: "Annual farmer re-enrollment rate in Ghana — driven by consistent mobile money payments and visible income uplift", color: "#16a34a", bg: "#f0faf4", border: "#bbf7d0", owners: [{ name: "Charlotte Owusu-Ansah", role: "CTAO", bgPos: "0% 82%", bgSize: "320% 265%", img: "leadership" }, { name: "Festus W. Amoyaw", role: "Agribiz Advisor", bgPos: "100% 42%", bgSize: "320% 340%", img: "advisory" }] },
     { type: "cert", category: "Legal Framework", headline: "Multi-Jurisdiction", sub: "Legal structure spanning Ghana, India, Nigeria, and UAE/DIFC — covering full farmer-to-registry-to-buyer chain", color: "#dc2626", bg: "#fff5f5", border: "#fecaca", owners: [{ name: "Nana Ama Boateng-Kagyah", role: "Legal Advisor", bgPos: "0% 90%", bgSize: "320% 340%", img: "advisory" }, { name: "William Osei Agyemang", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", img: "leadership" }] },
@@ -2166,7 +1957,7 @@ function FieldDispatchesSection() {
   const dispatches = [
     { from: "Daniel Asare-Kyei", suffix: "PhD", role: "CEO", bgPos: "0% 6%", bgSize: "320% 265%", color: "#16a34a", date: "Mar 19, 2026", subject: "Ghana Field Update — Brong-Ahafo Agroforestry Expansion", body: "Our Brong-Ahafo region cocoa-shade agroforestry cluster has enrolled an additional 4,200 smallholders this quarter, bringing the Ghanaian total to over 28,000 active farmers. Kofi Mensah's plot in Techiman North recorded 1.4 tCO₂ sequestered in the first 90 days — above our baseline projection. Community field days in Sunyani and Kintampo are driving organic referrals at a 32% rate. Northern Region pipeline is on track for Q3 enrollment.", tag: "Field Report" },
     { from: "William Osei Agyemang", suffix: "", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", color: "#ca8a04", date: "Mar 17, 2026", subject: "Farmer Revenue Distribution — Q1 Ghana Payments", body: "Cumulative mobile money disbursements to Ghanaian farmers have reached GHS 2.3M, paid via MTN MoMo and Vodafone Cash across Ashanti, Brong-Ahafo, Northern and Upper East regions. Average farmer payout: GHS 101 per quarter — a 34% income supplement above baseline. In-kind seedlings and agronomic inputs delivered to 6,400 households in Tamale and Wa districts. Working capital for Q2 disbursements is fully secured.", tag: "Finance" },
-    { from: "Valentijn Venus", suffix: "", role: "CPRO", bgPos: "100% 6%", bgSize: "320% 265%", color: "#7c3aed", date: "Mar 15, 2026", subject: "MRV Validation — Ashanti & Northern Region Plots", body: "Satellite validation pass across 47,000+ enrolled plots confirms 98% accuracy. Ghana-specific: our shea belt plots in the Upper East (Bolgatanga cluster) are showing ±1.9% variance from direct soil measurement — our best result yet. Millet and cassava intercropping in Northern Region adds measurable biomass accumulation beyond baseline. Field teams dispatched to 212 flagged NDVI anomalies in Kumasi peri-urban zone. Verra PDD review scheduled for April.", tag: "Science" },
+    { from: "Valentijn Venus", suffix: "", role: "CPRO", bgPos: "100% 6%", bgSize: "320% 265%", color: "#7c3aed", date: "Mar 15, 2026", subject: "MRV Validation — Ashanti & Northern Region Plots", body: "Satellite monitoring and field checks help teams review changes across project areas. Field teams follow up on observations and continue developing methodology-specific monitoring plans.", tag: "Science" },
     { from: "Charlotte Owusu-Ansah", suffix: "", role: "CTAO", bgPos: "0% 82%", bgSize: "320% 265%", color: "#db2777", date: "Mar 14, 2026", subject: "Ops Update — Community Field Coordinator Network, Ghana", body: "84 community field coordinators across Ashanti, Brong-Ahafo, Northern and Upper East regions completed our Q1 refresher training in Kumasi and Tamale. 11 coordinators promoted to Senior Field Agent — all drawn from enrolled farming communities. The SikaFields App WhatsApp integration now delivers weekly carbon balance updates in Twi, Dagbani, and Hausa. Farmer satisfaction across Ghana sits at 4.7/5; re-enrollment rate 96%.", tag: "Operations" },
   ];
 
@@ -2524,7 +2315,6 @@ function ImpactMapSection() {
             
             <div className="space-y-6">
               {[
-                { label: "Total Farmers", value: "47,000+", color: "bg-primary" },
                 { label: "Active Countries", value: "14", color: "bg-accent" },
                 { label: "Hectares Restored", value: "1.2M", color: "bg-secondary" }
               ].map((stat, i) => (
@@ -2711,13 +2501,6 @@ function FarmerStories() {
   const featured = FARMER_STORIES[0];
   const rest = FARMER_STORIES.slice(1);
 
-  const communityStats = [
-    { label: "Farmers Enrolled", value: "47,000+", icon: <Users className="w-5 h-5 text-primary" /> },
-    { label: "CO₂ Sequestered", value: "2.3M tonnes", icon: <Leaf className="w-5 h-5 text-emerald-400" /> },
-    { label: "Countries Active", value: "14 regions", icon: <Globe className="w-5 h-5 text-accent" /> },
-    { label: "Avg Extra Income", value: "$520 / yr", icon: <TrendingUp className="w-5 h-5 text-amber-400" /> },
-  ];
-
   return (
     <section id="farmers" className="relative py-28 overflow-hidden bg-gradient-to-b from-[hsl(160_20%_97%)] to-[hsl(160_28%_6%)]">
 
@@ -2823,34 +2606,6 @@ function FarmerStories() {
           {/* Fade edges */}
           <div className="absolute top-0 right-0 bottom-6 w-24 bg-gradient-to-l from-[hsl(160_28%_6%)] to-transparent pointer-events-none" />
         </div>
-
-        {/* ── Community stats bar ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4"
-        >
-          {communityStats.map((stat, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
-              className="rounded-2xl bg-white/5 border border-white/10 p-5 flex items-center gap-3 hover:bg-white/8 transition-colors"
-            >
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                {stat.icon}
-              </div>
-              <div>
-                <p className="text-white font-bold text-lg leading-none">{stat.value}</p>
-                <p className="text-white/40 text-xs mt-0.5">{stat.label}</p>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
 
       </div>
     </section>
@@ -3345,7 +3100,6 @@ export default function LandingPage() {
       <main>
         <HeroSection />
         <AppDownloadAndPortalsSection />
-        <LiveStats />
         <AboutSection />
         <LeadershipSection />
         <TrustWallSection />
