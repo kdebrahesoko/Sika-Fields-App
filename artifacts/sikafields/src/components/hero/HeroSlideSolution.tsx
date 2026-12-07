@@ -49,7 +49,7 @@ export default function HeroSlideSolution({ active }: { active: boolean }) {
       </div>
 
       {/* Three-step pathway illustration */}
-      <figure className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-xl shadow-black/15 backdrop-blur-sm sm:p-6">
+      <figure className="rounded-3xl border border-white/60 bg-white/55 p-5 shadow-xl shadow-black/10 backdrop-blur-[2px] sm:p-6">
         <figcaption className="mb-5 flex items-center justify-between gap-3">
           <span className="font-display text-sm font-semibold text-[hsl(160_30%_16%)]">Proposed solution pathway</span>
           <span className="rounded-full border border-[hsl(24_80%_52%/0.35)] bg-[hsl(24_90%_96%)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(24_80%_38%)]">
