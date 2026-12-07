@@ -4,14 +4,14 @@ FROM node:22-alpine
 WORKDIR /app
 
 RUN apk add --no-cache python3 make g++ && \
-    corepack enable && corepack prepare pnpm@9 --activate
+    corepack enable && corepack prepare pnpm@10.26.1 --activate
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json tsconfig.json ./
 COPY lib/ ./lib/
 COPY artifacts/ ./artifacts/
 COPY scripts/ ./scripts/
 
-RUN pnpm install --no-frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 ENV NODE_ENV=production
 ENV PORT=3000
