@@ -13,7 +13,12 @@ COPY scripts/ ./scripts/
 
 RUN pnpm install --frozen-lockfile
 
+ARG GALLERY_SOURCE_ORIGIN=https://sika-fields-impact.replit.app
+RUN node scripts/download-gallery.mjs "$GALLERY_SOURCE_ORIGIN"
+
 ENV NODE_ENV=production
+ENV GALLERY_STORAGE_MODE=local
+ENV GALLERY_LOCAL_DIR=/app/generated-artifacts/gallery-local
 ENV PORT=3000
 ENV BASE_PATH=/
 ENV VITE_CLERK_PUBLISHABLE_KEY=pk_test_aGFuZHktaGlwcG8tNjcuY2xlcmsuYWNjb3VudHMuZGV2JA
