@@ -2,4 +2,5 @@
 - [Verifying reference-PDF legend/data before coding](reference-pdf-data-verification.md) — always OCR/sample actual colors and re-derive mappings from source PDFs/spreadsheets before trusting existing "illustrative" placeholder data.
 - [Hero solution claims](hero-claims.md) — distinguish the solution pathway from granted certification, a delivered credit portal, or an instant farm-qualification service.
 - [Finding App Storage collections](app-storage-collections.md) — a new default bucket does not prove user-uploaded folders are absent from other project buckets.
+- [External hosting boundaries](external-hosting.md) — dev.sikafields.net is an external Docker deployment, not the Replit published app; verify the reported host before diagnosing.
 - [Public localization](public-localization.md) — use reviewed French display copy without changing authored data or charging for translation on each visit.

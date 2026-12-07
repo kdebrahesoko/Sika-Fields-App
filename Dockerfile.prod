@@ -14,7 +14,9 @@ COPY scripts/ ./scripts/
 RUN pnpm install --frozen-lockfile
 
 ARG GALLERY_SOURCE_ORIGIN=https://sika-fields-impact.replit.app
-RUN node scripts/download-gallery.mjs "$GALLERY_SOURCE_ORIGIN"
+RUN --mount=type=secret,id=gallery_ca \
+    if [ -f /run/secrets/gallery_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/gallery_ca; fi; \
+    node scripts/download-gallery.mjs "$GALLERY_SOURCE_ORIGIN"
 
 ENV NODE_ENV=production
 ENV PORT=3000
