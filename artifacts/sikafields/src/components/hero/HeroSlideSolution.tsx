@@ -49,17 +49,17 @@ export default function HeroSlideSolution({ active }: { active: boolean }) {
       </div>
 
       {/* Three-step pathway illustration */}
-      <figure className="rounded-3xl border border-white/15 bg-[hsl(160_30%_7%/0.78)] p-5 shadow-2xl shadow-black/40 backdrop-blur-md sm:p-6">
+      <figure className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-xl shadow-black/15 backdrop-blur-sm sm:p-6">
         <figcaption className="mb-5 flex items-center justify-between gap-3">
-          <span className="font-display text-sm font-semibold text-white">Proposed solution pathway</span>
-          <span className="rounded-full border border-[hsl(24_94%_55%/0.5)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(24_94%_68%)]">
+          <span className="font-display text-sm font-semibold text-[hsl(160_30%_16%)]">Proposed solution pathway</span>
+          <span className="rounded-full border border-[hsl(24_80%_52%/0.35)] bg-[hsl(24_90%_96%)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(24_80%_38%)]">
             Pathway overview
           </span>
         </figcaption>
-        <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-[15px] before:top-6 before:w-px before:bg-white/20">
+        <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-[15px] before:top-6 before:w-px before:bg-[hsl(160_16%_78%)]">
           <Step n={1} icon={<TreePine className="h-4 w-4" />} title="Plant the mosaic">
             <div className="mt-3 flex flex-wrap items-end gap-4">
-              <div className="grid grid-cols-6 gap-1 rounded-lg border border-white/10 bg-[hsl(30_30%_14%/0.6)] p-2" role="img" aria-label="Example plot mixing native trees and tree crops">
+              <div className="grid grid-cols-6 gap-1 rounded-lg border border-[hsl(160_16%_84%)] bg-[hsl(145_24%_96%)] p-2" role="img" aria-label="Example plot mixing native trees and tree crops">
                 {PLOT.join("").split("").map((c, i) => (
                   <span
                     key={i}
@@ -68,25 +68,25 @@ export default function HeroSlideSolution({ active }: { active: boolean }) {
                         ? "h-3.5 w-3.5 rounded-full bg-[hsl(145_50%_42%)]"
                         : c === "C"
                           ? "h-3.5 w-3.5 rounded-sm bg-[hsl(38_85%_55%)]"
-                          : "h-3.5 w-3.5 rounded-full border border-dashed border-white/15"
+                          : "h-3.5 w-3.5 rounded-full border border-dashed border-[hsl(160_12%_76%)]"
                     }
                   />
                 ))}
               </div>
-              <ul className="space-y-1 text-[11px] text-white/65" aria-label="Plot key">
+              <ul className="space-y-1 text-[11px] text-[hsl(160_12%_36%)]" aria-label="Plot key">
                 <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[hsl(145_50%_42%)]" />Native tree</li>
                 <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[hsl(38_85%_55%)]" />Tree crop</li>
               </ul>
             </div>
           </Step>
           <Step n={2} icon={<ShieldCheck className="h-4 w-4" />} title="Verify the carbon">
-            <p className="mt-1 text-sm text-white/65">Measured against Verra&apos;s Verified Carbon Standard (VCS) methodology.</p>
+            <p className="mt-1 text-sm text-[hsl(160_12%_36%)]">Measured against Verra&apos;s Verified Carbon Standard (VCS) methodology.</p>
           </Step>
           <Step n={3} icon={<Link2 className="h-4 w-4" />} title="Host it on-chain">
-            <p className="mt-1 text-sm text-white/65">Records published through Open Forest Protocol for public traceability.</p>
+            <p className="mt-1 text-sm text-[hsl(160_12%_36%)]">Records published through Open Forest Protocol for public traceability.</p>
           </Step>
         </ol>
-        <p className="mt-5 border-t border-white/10 pt-4 text-[11px] leading-relaxed text-white/50">
+        <p className="mt-5 border-t border-[hsl(160_16%_84%)] pt-4 text-[11px] leading-relaxed text-[hsl(160_10%_42%)]">
           This describes the pathway we are pursuing. It does not mean certification or registration has been granted.
         </p>
       </figure>
@@ -97,12 +97,12 @@ export default function HeroSlideSolution({ active }: { active: boolean }) {
 function Step({ n, icon, title, children }: { n: number; icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <li className="relative flex gap-4">
-      <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-[hsl(160_30%_10%)] text-[hsl(24_94%_65%)]">
+      <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[hsl(160_20%_82%)] bg-[hsl(145_24%_94%)] text-[hsl(24_82%_43%)]">
         {icon}
       </span>
       <div className="min-w-0 pt-1">
-        <p className="font-display text-sm font-semibold text-white">
-          <span className="mr-2 font-mono text-[11px] text-white/40">0{n}</span>
+        <p className="font-display text-sm font-semibold text-[hsl(160_30%_16%)]">
+          <span className="mr-2 font-mono text-[11px] text-[hsl(160_10%_50%)]">0{n}</span>
           {title}
         </p>
         {children}
