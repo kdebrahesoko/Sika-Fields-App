@@ -2668,8 +2668,6 @@ function TrustTicker() {
 }
 
 function Newsletter() {
-  const [email, setEmail] = useState("");
-  
   return (
     <section className="py-24 bg-card relative overflow-hidden">
       {/* Decorative circle */}
@@ -2679,24 +2677,30 @@ function Newsletter() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">Join the movement.</h2>
         <p className="text-xl text-muted-foreground mb-10">
-          Be part of a community of 5,000+ farmers, buyers, and climate advocates. Get updates on new projects and market insights.
+          Be part of a community of 5,000+ farmers, buyers, and climate advocates. Choose how you’d like to take part.
         </p>
-        
-        <form 
-          className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto"
-          onSubmit={(e) => { e.preventDefault(); alert("Thanks for joining!"); setEmail(""); }}
-        >
-          <input 
-            type="email" 
-            placeholder="Enter your email" 
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="flex-1 px-6 py-4 rounded-xl border-2 border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-lg"
-          />
-          <Button size="lg" type="submit" className="h-[60px] text-lg px-8">Join Waitlist</Button>
-        </form>
-        <p className="text-sm text-muted-foreground mt-4">No spam. Unsubscribe anytime.</p>
+
+        <div className="grid gap-3 text-left sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { label: "Start farming carbon", href: "#farmers", icon: <Sprout className="w-5 h-5" />, tone: "bg-primary/10 text-primary" },
+            { label: "Buy verified credits", href: "#buyers", icon: <Globe className="w-5 h-5" />, tone: "bg-accent/10 text-accent" },
+            { label: "Send us a message", href: "#contact", icon: <Mail className="w-5 h-5" />, tone: "bg-secondary/10 text-secondary" },
+          ].map((action) => (
+            <a
+              key={action.label}
+              href={action.href}
+              className="group flex min-h-20 items-center justify-between gap-3 rounded-2xl border border-border bg-background px-5 py-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              <span className="flex items-center gap-3">
+                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", action.tone)}>
+                  {action.icon}
+                </span>
+                <span className="font-semibold text-foreground">{action.label}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -2901,6 +2905,7 @@ function Footer() {
                           <input
                             type="text"
                             placeholder="e.g. Kwame Mensah"
+                            required
                             value={contactForm.name}
                             onChange={e => setContactForm(f => ({ ...f, name: e.target.value }))}
                             className={cn(fInputCls, contactErrors.name && fErrorCls)}
@@ -2913,6 +2918,7 @@ function Footer() {
                           <input
                             type="email"
                             placeholder="you@example.com"
+                            required
                             value={contactForm.email}
                             onChange={e => setContactForm(f => ({ ...f, email: e.target.value }))}
                             className={cn(fInputCls, contactErrors.email && fErrorCls)}
@@ -2939,6 +2945,7 @@ function Footer() {
                         <textarea
                           rows={5}
                           placeholder="Tell us how we can help you…"
+                          required
                           value={contactForm.message}
                           onChange={e => setContactForm(f => ({ ...f, message: e.target.value }))}
                           className={cn(fInputCls, "resize-none", contactErrors.message && fErrorCls)}
