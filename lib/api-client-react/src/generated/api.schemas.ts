@@ -5,6 +5,31 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type GalleryPhotoCategory =
+  (typeof GalleryPhotoCategory)[keyof typeof GalleryPhotoCategory];
+
+export const GalleryPhotoCategory = {
+  Agroforestry: "Agroforestry",
+  Community_Work: "Community Work",
+  Technology: "Technology",
+  "Team_&_Partnerships": "Team & Partnerships",
+} as const;
+
+export interface GalleryPhoto {
+  _id: string;
+  title: string;
+  category: GalleryPhotoCategory;
+  description: string;
+  imageUrl: string;
+  thumbnailUrl: string;
+  alt: string;
+  location?: string;
+  width: number;
+  height: number;
+  featured: boolean;
+  publishedAt: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -27,8 +52,21 @@ export interface CreateOpenaiConversationBody {
   title: string;
 }
 
+export type SendOpenaiMessageBodyLanguage =
+  (typeof SendOpenaiMessageBodyLanguage)[keyof typeof SendOpenaiMessageBodyLanguage];
+
+export const SendOpenaiMessageBodyLanguage = {
+  en: "en",
+  fr: "fr",
+} as const;
+
 export interface SendOpenaiMessageBody {
+  /**
+   * @minLength 1
+   * @maxLength 4000
+   */
   content: string;
+  language?: SendOpenaiMessageBodyLanguage;
 }
 
 export interface OpenaiConversationWithMessages {
@@ -41,3 +79,17 @@ export interface OpenaiConversationWithMessages {
 export interface OpenaiError {
   error: string;
 }
+
+export type ListGalleryImagesParams = {
+  category?: ListGalleryImagesCategory;
+};
+
+export type ListGalleryImagesCategory =
+  (typeof ListGalleryImagesCategory)[keyof typeof ListGalleryImagesCategory];
+
+export const ListGalleryImagesCategory = {
+  Agroforestry: "Agroforestry",
+  Community_Work: "Community Work",
+  Technology: "Technology",
+  "Team_&_Partnerships": "Team & Partnerships",
+} as const;

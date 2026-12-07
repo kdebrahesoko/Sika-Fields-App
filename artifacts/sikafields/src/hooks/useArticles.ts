@@ -12,7 +12,11 @@ function mergeSanityWithBundled(sanityDocs: Article[]): Article[] {
   const bundledOnly = ARTICLES.filter(
     (a) => !sanityIds.has(a.id) && !sanitySlugs.has(a.slug)
   );
-  return [...sanityDocs, ...bundledOnly];
+  return [...sanityDocs, ...bundledOnly].sort((a, b) => {
+    const dateA = Date.parse(a.publishedAt);
+    const dateB = Date.parse(b.publishedAt);
+    return (Number.isFinite(dateB) ? dateB : 0) - (Number.isFinite(dateA) ? dateA : 0);
+  });
 }
 
 export function useAllArticles() {

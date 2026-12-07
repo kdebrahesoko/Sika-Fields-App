@@ -1,4 +1,5 @@
 import { ClerkProvider } from "@clerk/react";
+import { useEffect } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -9,6 +10,7 @@ import ContactPage from "@/pages/Contact";
 import AdvisoryPage from "@/pages/Advisory";
 import ArticlesPage from "@/pages/Articles";
 import EventsPage from "@/pages/Events";
+import ProjectDistributionPage from "@/pages/ProjectDistribution";
 import ArticleDetailPage from "@/pages/ArticleDetail";
 import PostStudioPage from "@/pages/PostStudio";
 import AdminComposerPage from "@/pages/AdminComposer";
@@ -21,6 +23,8 @@ import { SignInPage, SignUpPage } from "@/pages/SignIn";
 import { RequireAdmin } from "@/lib/auth";
 import NotFound from "@/pages/not-found";
 import ChatWidget from "@/components/ChatWidget";
+import { useLanguage } from "@/lib/language";
+import { PageLanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const queryClient = new QueryClient();
 
@@ -101,6 +105,7 @@ function Router() {
       <Route path="/advisory" component={AdvisoryPage} />
       <Route path="/articles" component={ArticlesPage} />
       <Route path="/events" component={EventsPage} />
+      <Route path="/how-it-works/project-distribution" component={ProjectDistributionPage} />
       <Route path="/articles/:slug/studio" component={PostStudioPage} />
       <Route path="/articles/:slug" component={ArticleDetailPage} />
       <Route path="/sign-in/*?" component={SignInPage} />
@@ -142,6 +147,7 @@ function Router() {
 
 function ClerkRoutes() {
   const [, setLocation] = useLocation();
+  const language = useLanguage();
   return (
     <ClerkProvider
       publishableKey={clerkPubKey!}
@@ -164,13 +170,18 @@ function ClerkRoutes() {
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
-      <Router />
+      <Router key={language} />
+      <PageLanguageSwitcher />
       <ChatWidget />
     </ClerkProvider>
   );
 }
 
 function App() {
+  const language = useLanguage();
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

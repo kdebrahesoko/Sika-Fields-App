@@ -13,6 +13,58 @@ tags:
   - name: openai
     description: OpenAI AI chat, image, and audio operations
 paths:
+  /content/gallery:
+    get:
+      operationId: listGalleryImages
+      summary: List the SikaFields App Storage photo collection
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [Agroforestry, Community Work, Technology, Team & Partnerships]
+      responses:
+        "200":
+          description: Complete photo collection, optionally filtered by category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GalleryPhoto"
+        "400":
+          description: Invalid category
+  /content/gallery-images/{id}/{variant}:
+    get:
+      operationId: getGalleryImage
+      summary: Serve an allowlisted gallery image from App Storage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[a-f0-9]{16}$"
+        - name: variant
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [thumb, full]
+      responses:
+        "200":
+          description: Optimized WebP photo
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Invalid image request
+        "404":
+          description: Image not in the public gallery
+        "502":
+          description: App Storage temporarily unavailable
   /healthz:
     get:
       operationId: healthCheck
@@ -130,6 +182,35 @@ paths:
             text/event-stream: {}
 components:
   schemas:
+    GalleryPhoto:
+      type: object
+      required: [_id, title, category, description, imageUrl, thumbnailUrl, alt, width, height, featured, publishedAt]
+      properties:
+        _id:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+          enum: [Agroforestry, Community Work, Technology, Team & Partnerships]
+        description:
+          type: string
+        imageUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+        alt:
+          type: string
+        location:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+        featured:
+          type: boolean
+        publishedAt:
+          type: string
     HealthStatus:
       type: object
       properties:
@@ -183,6 +264,12 @@ components:
       properties:
         content:
           type: string
+          minLength: 1
+          maxLength: 4000
+        language:
+          type: string
+          enum: [en, fr]
+          default: en
       required:
         - content
     OpenaiConversationWithMessages:

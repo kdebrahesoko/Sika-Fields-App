@@ -11,18 +11,16 @@ import {
   Lightbulb, Info, Phone, Mail, Clock, Send, Loader2, Linkedin, Images,
   LayoutDashboard, Apple, Play, ArrowUpRight
 } from "lucide-react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
-import { Show, useUser, useClerk } from "@clerk/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useIsAdmin } from "@/lib/auth";
-import { LogOut, UserCircle } from "lucide-react";
-import HeroCanvas from "@/components/HeroCanvas";
-import RotatingGlobe from "@/components/RotatingGlobe";
+import HeroCarousel from "@/components/hero/HeroCarousel";
 import GallerySection from "@/components/GallerySection";
 import EventsSection from "@/components/EventsSection";
 import GhanaExplorerSection from "@/components/ghana-explorer/GhanaExplorerSection";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 // Constants & Data
 const geoUrl = "https://unpkg.com/world-atlas@2.0.2/countries-110m.json";
@@ -194,7 +192,7 @@ function AnnouncementBanner() {
       <div className="max-w-7xl mx-auto flex items-center justify-between text-sm font-medium">
         <div className="flex-1 text-center sm:text-left flex items-center justify-center sm:justify-start gap-2">
           <span className="bg-accent-foreground/20 px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider hidden sm:inline-block">New</span>
-          <span>The 2026 Voluntary Carbon Market Report is here. <a href="#" className="underline underline-offset-2 hover:text-white/80 transition-colors font-bold">Read the insights →</a></span>
+          <span>The 2026 Voluntary Carbon Market Report is here. <a href="https://relae.co/blog/voluntary-carbon-market-trends-2026" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white/80 transition-colors font-bold">Read the insights →</a></span>
         </div>
         <button onClick={() => setIsVisible(false)} className="p-1 hover:bg-accent-foreground/10 rounded-full transition-colors">
           <X className="w-4 h-4" />
@@ -226,7 +224,7 @@ const RESOURCES_FAQ_LINKS = [
 
 const ABOUT_COMPANY_LINKS = [
   { label: "Our Mission", href: "#about", icon: <Target className="w-4 h-4 text-primary" />, desc: "Reducing emissions, empowering farmers" },
-  { label: "Company Overview", href: "#about", icon: <BookOpen className="w-4 h-4 text-accent" />, desc: "Esoko spinout · 17 years of field infrastructure" },
+  { label: "Company Overview", href: "#about", icon: <BookOpen className="w-4 h-4 text-accent" />, desc: "Esoko spinout · 18 years of field infrastructure" },
   { label: "Gallery", href: "#gallery", icon: <Images className="w-4 h-4 text-primary" />, desc: "Our impact in photos — field, farm & community" },
   { label: "Market Opportunity", href: "#market-opportunity", icon: <TrendingUp className="w-4 h-4 text-secondary" />, desc: "Africa holds 30%+ of global removal potential" },
   { label: "Partners & Certifications", href: "#about", icon: <HeartHandshake className="w-4 h-4 text-primary" />, desc: "Open Forest Protocol & Verra" },
@@ -318,168 +316,6 @@ function MobileAccordion({ label, children, isOpen, setOpen }: {
   );
 }
 
-function NavbarAuthSlot({ scrolled, isOpen, setOpen }: {
-  scrolled: boolean;
-  isOpen: boolean;
-  setOpen: (v: boolean) => void;
-}) {
-  const { user } = useUser();
-  const { signOut } = useClerk();
-  const { isAdmin } = useIsAdmin();
-  const [, navigate] = useLocation();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [isOpen, setOpen]);
-
-  return (
-    <>
-      <Show when="signed-out">
-        <button
-          onClick={() => navigate("/sign-in")}
-          className={cn(
-            "font-semibold px-3 py-2 text-sm transition-colors",
-            scrolled ? "text-foreground/70 hover:text-foreground" : "text-white hover:text-white/80"
-          )}
-        >
-          Log In
-        </button>
-      </Show>
-      <Show when="signed-in">
-        <div className="relative" ref={ref}>
-          <button
-            onClick={() => setOpen(!isOpen)}
-            className={cn(
-              "flex items-center gap-2 rounded-full transition-all",
-              scrolled ? "hover:ring-2 hover:ring-primary/30" : "hover:ring-2 hover:ring-white/30"
-            )}
-          >
-            {user?.imageUrl ? (
-              <img src={user.imageUrl} alt={user.firstName ?? "User"} className="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-sm" />
-            ) : (
-              <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm ring-2 ring-white shadow-sm">
-                {(user?.firstName?.[0] ?? user?.primaryEmailAddress?.emailAddress?.[0] ?? "U").toUpperCase()}
-              </div>
-            )}
-          </button>
-          <AnimatePresence>
-            {isOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -8, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.96 }}
-                transition={{ duration: 0.15 }}
-                className="absolute right-0 top-full mt-2 w-64 bg-white border border-border rounded-2xl shadow-xl overflow-hidden z-50"
-              >
-                <div className="px-4 py-3 border-b border-border bg-muted/40">
-                  <p className="text-sm font-semibold text-foreground truncate">
-                    {[user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Signed in"}
-                  </p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {user?.primaryEmailAddress?.emailAddress}
-                  </p>
-                  {isAdmin && (
-                    <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                      Admin
-                    </span>
-                  )}
-                </div>
-                {isAdmin && (
-                  <>
-                    <button
-                      onClick={() => { setOpen(false); navigate("/admin/posts"); }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted hover:text-primary transition-colors text-left"
-                    >
-                      <Newspaper className="w-4 h-4 text-primary" />
-                      Manage Posts
-                    </button>
-                    <button
-                      onClick={() => { setOpen(false); navigate("/admin/users"); }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted hover:text-primary transition-colors text-left border-t border-border"
-                    >
-                      <UserCircle className="w-4 h-4 text-accent" />
-                      Manage Users
-                    </button>
-                  </>
-                )}
-                <button
-                  onClick={() => { setOpen(false); void signOut({ redirectUrl: import.meta.env.BASE_URL || "/" }); }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-red-50 hover:text-red-600 transition-colors text-left border-t border-border"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign Out
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </Show>
-    </>
-  );
-}
-
-function MobileAuthSlot({ onClose }: { onClose: () => void }) {
-  const { user } = useUser();
-  const { signOut } = useClerk();
-  const { isAdmin } = useIsAdmin();
-  const [, navigate] = useLocation();
-
-  return (
-    <>
-      <Show when="signed-out">
-        <button
-          onClick={() => { onClose(); navigate("/sign-in"); }}
-          className="w-full p-3 hover:bg-muted rounded-xl font-medium text-left flex items-center gap-2"
-        >
-          <UserCircle className="w-4 h-4 text-primary" />
-          Log In
-        </button>
-      </Show>
-      <Show when="signed-in">
-        <div className="px-3 py-3 border border-border rounded-xl bg-muted/30">
-          <div className="flex items-center gap-3 mb-2">
-            {user?.imageUrl ? (
-              <img src={user.imageUrl} alt="" className="w-9 h-9 rounded-full object-cover" />
-            ) : (
-              <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
-                {(user?.firstName?.[0] ?? "U").toUpperCase()}
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold truncate">
-                {[user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Account"}
-              </p>
-              <p className="text-xs text-muted-foreground truncate">{user?.primaryEmailAddress?.emailAddress}</p>
-            </div>
-          </div>
-          {isAdmin && (
-            <div className="space-y-1 mt-2">
-              <button onClick={() => { onClose(); navigate("/admin/posts"); }} className="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-white text-sm font-medium">
-                <Newspaper className="w-4 h-4 text-primary" /> Manage Posts
-              </button>
-              <button onClick={() => { onClose(); navigate("/admin/users"); }} className="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-white text-sm font-medium">
-                <UserCircle className="w-4 h-4 text-accent" /> Manage Users
-              </button>
-            </div>
-          )}
-          <button
-            onClick={() => { onClose(); void signOut({ redirectUrl: import.meta.env.BASE_URL || "/" }); }}
-            className="w-full mt-2 flex items-center justify-center gap-2 p-2 rounded-lg border border-border hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-sm font-semibold transition-colors"
-          >
-            <LogOut className="w-4 h-4" /> Sign Out
-          </button>
-        </div>
-      </Show>
-    </>
-  );
-}
-
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -487,12 +323,12 @@ function Navbar() {
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const [impactOpen, setImpactOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [howOpen, setHowOpen] = useState(false);
+  const [mobileHowOpen, setMobileHowOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(false);
   const [mobileImpactOpen, setMobileImpactOpen] = useState(false);
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [mobileLoginOpen, setMobileLoginOpen] = useState(false);
   const { isAdmin } = useIsAdmin();
 
   useEffect(() => {
@@ -507,12 +343,12 @@ function Navbar() {
     document.getElementById("portal-cards")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const openDropdown = (name: "about" | "solutions" | "impact" | "resources" | "login") => {
+  const openDropdown = (name: "about" | "solutions" | "impact" | "resources" | "how") => {
+    setHowOpen(name === "how");
     setAboutOpen(name === "about");
     setSolutionsOpen(name === "solutions");
     setImpactOpen(name === "impact");
     setResourcesOpen(name === "resources");
-    setLoginOpen(name === "login");
   };
 
   return (
@@ -523,14 +359,11 @@ function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         <a href="/" className="flex items-center">
           <img
-            src="/sikafields-logo-new.png"
+            src={`${import.meta.env.BASE_URL}sikafields-logo-${scrolled ? "dark" : "light"}.png`}
             alt="SikaFields"
-            className="h-9 w-auto object-contain transition-all duration-300"
-            style={{
-              filter: scrolled
-                ? "drop-shadow(0 1px 2px rgba(0,0,0,0.5)) brightness(0.9)"
-                : "drop-shadow(0 2px 8px rgba(0,0,0,0.3))"
-            }}
+            width={2048}
+            height={547}
+            className="h-10 w-auto object-contain"
           />
         </a>
 
@@ -598,7 +431,16 @@ function Navbar() {
             </div>
           </DesktopDropdown>
 
-          <a href="#how-it-works" className="hover:text-primary transition-colors">How It Works</a>
+          <DesktopDropdown label="How It Works" isOpen={howOpen} setOpen={(v) => { if (v) openDropdown("how"); else setHowOpen(false); }}>
+            <a href="#how-it-works" onClick={() => setHowOpen(false)} className="flex flex-col px-4 py-3 text-sm hover:bg-muted hover:text-primary focus-visible:bg-muted focus-visible:outline-none transition-colors" data-testid="link-nav-how-overview">
+              <span className="font-semibold">Overview</span>
+              <span className="text-xs text-muted-foreground">Map, workflow and programme summaries</span>
+            </a>
+            <Link href="/how-it-works/project-distribution" onClick={() => setHowOpen(false)} className="flex flex-col px-4 py-3 text-sm border-t border-border/50 hover:bg-muted hover:text-primary focus-visible:bg-muted focus-visible:outline-none transition-colors" data-testid="link-nav-project-distribution">
+              <span className="font-semibold">Project Distribution</span>
+              <span className="text-xs text-muted-foreground">Programmes, districts and mapping figures</span>
+            </Link>
+          </DesktopDropdown>
 
           {/* Impact dropdown */}
           <DesktopDropdown label="Impact" isOpen={impactOpen} setOpen={(v) => { if (v) openDropdown("impact"); else setImpactOpen(false); }}>
@@ -690,15 +532,7 @@ function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-4">
-          <div className={cn("flex items-center gap-1 text-sm cursor-pointer transition-colors px-2", scrolled ? "text-foreground/60 hover:text-foreground" : "text-white/60 hover:text-white")}>
-            <Languages className="w-4 h-4" />
-            <span className="font-medium">EN</span>
-          </div>
-          <NavbarAuthSlot
-            scrolled={scrolled}
-            isOpen={loginOpen}
-            setOpen={(v) => { if (v) openDropdown("login"); else setLoginOpen(false); }}
-          />
+          <LanguageSwitcher className={scrolled ? "text-foreground" : "text-white"} />
           <Button
             className="font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/30"
             onClick={scrollToPortalSection}
@@ -708,6 +542,9 @@ function Navbar() {
         </div>
 
         {/* Mobile Toggle */}
+        <div className="md:hidden ml-auto">
+          <LanguageSwitcher className={scrolled ? "text-foreground" : "text-white"} />
+        </div>
         <button className={cn("md:hidden p-2 transition-colors", scrolled ? "text-foreground" : "text-white")} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
           {mobileMenuOpen ? <X /> : <Menu />}
         </button>
@@ -733,7 +570,10 @@ function Navbar() {
               ))}
             </MobileAccordion>
 
-            <a href="#how-it-works" className="p-3 hover:bg-muted rounded-xl font-medium" onClick={closeAll}>How It Works</a>
+            <MobileAccordion label="How It Works" isOpen={mobileHowOpen} setOpen={setMobileHowOpen}>
+              <a href="#how-it-works" className="flex items-center gap-2 p-3 hover:bg-muted rounded-xl text-sm text-muted-foreground hover:text-primary" onClick={closeAll} data-testid="link-mobile-how-overview">Overview</a>
+              <Link href="/how-it-works/project-distribution" className="flex items-center gap-2 p-3 hover:bg-muted rounded-xl text-sm text-muted-foreground hover:text-primary" onClick={closeAll} data-testid="link-mobile-project-distribution">Project Distribution</Link>
+            </MobileAccordion>
 
             {/* Impact accordion */}
             <MobileAccordion label="Impact" isOpen={mobileImpactOpen} setOpen={setMobileImpactOpen}>
@@ -801,7 +641,6 @@ function Navbar() {
             </MobileAccordion>
 
             <div className="mt-4 pt-4 border-t border-border space-y-2">
-              <MobileAuthSlot onClose={closeAll} />
               <Button className="w-full" onClick={scrollToPortalSection}>Get Started</Button>
             </div>
           </motion.div>
@@ -812,223 +651,7 @@ function Navbar() {
 }
 
 function HeroSection() {
-  const heroRef = useRef<HTMLElement>(null);
-
-  const floatingBadges = [
-    { icon: <Leaf className="w-5 h-5 text-primary" />, label: "Credits Minted", value: "+12.5k Tonnes", bg: "bg-emerald-50", delay: 0, pos: "top-[18%] left-[-5%]" },
-    { icon: <Globe className="w-5 h-5 text-amber-500" />, label: "Active Countries", value: "14 Regions", bg: "bg-amber-50", delay: 1.2, pos: "bottom-[22%] right-[-4%]" },
-    { icon: <ShieldCheck className="w-5 h-5 text-accent" />, label: "Verified Credits", value: "98% Accuracy", bg: "bg-teal-50", delay: 2, pos: "top-[55%] left-[-8%]" },
-  ];
-
-  return (
-    <section ref={heroRef} className="relative min-h-screen flex items-center overflow-hidden bg-[#050d08]">
-      {/* Animated canvas background */}
-      <HeroCanvas containerRef={heroRef} />
-
-      {/* Subtle grid overlay on top of canvas */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.03]"
-        style={{
-          backgroundImage: `linear-gradient(hsl(0 0% 100% / 0.6) 1px, transparent 1px), linear-gradient(90deg, hsl(0 0% 100% / 0.6) 1px, transparent 1px)`,
-          backgroundSize: "60px 60px",
-        }}
-      />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 lg:py-0 w-full">
-        <div className="grid lg:grid-cols-2 gap-12 xl:gap-20 items-center min-h-screen lg:min-h-0 lg:py-28">
-
-          {/* ── Left: Copy ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col"
-          >
-            {/* Eyebrow */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.15, duration: 0.5 }}
-              className="inline-flex items-center gap-2.5 self-start px-4 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-semibold mb-8 backdrop-blur-sm"
-            >
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              Growing Carbon, Growing Communities
-            </motion.div>
-
-            {/* Headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25, duration: 0.6 }}
-              className="text-4xl sm:text-5xl xl:text-6xl 2xl:text-7xl font-display font-black leading-[1.05] text-white mb-6"
-            >
-              Transform Farming
-              <br />
-              Into{" "}
-              <span className="text-gradient-green">Climate Action.</span>
-            </motion.h1>
-
-            {/* Sub-headline */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.6 }}
-              className="text-base sm:text-lg text-white/65 leading-relaxed mb-10 max-w-lg"
-            >
-              Built on Esoko's 17-year field infrastructure and access to <strong className="text-white/90 font-semibold">2M+ verified farmers</strong>, we deliver registry-grade carbon credits while returning <strong className="text-white/90 font-semibold">60% of revenue</strong> directly to smallholders across Africa and India.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.45, duration: 0.5 }}
-              className="flex flex-col sm:flex-row gap-3 mb-12"
-            >
-              <Button size="lg" className="group bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/30 border-0 px-7 py-3.5 text-base font-semibold rounded-xl">
-                <Sprout className="mr-2.5 w-5 h-5" />
-                Start Farming Carbon
-                <ArrowRight className="ml-2.5 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Button>
-              <Button size="lg" variant="outline"
-                className="border-white/20 text-white bg-white/8 hover:bg-white/15 backdrop-blur-sm px-7 py-3.5 text-base font-semibold rounded-xl"
-              >
-                <DollarSign className="mr-2 w-5 h-5 text-secondary" />
-                Buy Verified Credits
-              </Button>
-            </motion.div>
-
-            {/* Social proof */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.55, duration: 0.6 }}
-              className="flex flex-wrap items-center gap-6"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex -space-x-2.5">
-                  {[11,12,13,14,15].map((i) => (
-                    <div key={i} className="w-9 h-9 rounded-full border-2 border-white/20 overflow-hidden shadow-md">
-                      <img src={`https://i.pravatar.cc/80?img=${i}`} alt="" className="w-full h-full object-cover" />
-                    </div>
-                  ))}
-                </div>
-                <div className="text-sm text-white/60">
-                  <span className="font-bold text-white">47,000+</span> farmers enrolled
-                </div>
-              </div>
-
-              <div className="h-8 w-px bg-white/15 hidden sm:block" />
-
-              <div className="flex items-center gap-2">
-                <div className="flex">
-                  {[1,2,3,4,5].map(i => (
-                    <svg key={i} className="w-4 h-4 text-amber-400 fill-current" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                  ))}
-                </div>
-                <span className="text-sm text-white/60"><strong className="text-white">4.9</strong> / 5 rating</span>
-              </div>
-
-              <div className="h-8 w-px bg-white/15 hidden sm:block" />
-
-              <div className="flex items-center gap-2 text-sm text-white/60">
-                <CheckCircle2 className="w-4 h-4 text-primary" />
-                <span>OFP validation pathway active</span>
-              </div>
-
-              <div className="h-8 w-px bg-white/15 hidden sm:block" />
-
-              <div className="flex items-center gap-2 text-sm text-white/60">
-                <DollarSign className="w-4 h-4 text-secondary" />
-                <span><strong className="text-white">60%</strong> revenue to farmers</span>
-              </div>
-
-              <div className="h-8 w-px bg-white/15 hidden sm:block" />
-
-              <div className="flex items-center gap-2 text-sm text-white/60">
-                <MapPin className="w-4 h-4 text-white/40" />
-                <span>HQ Dubai · Operations Accra</span>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* ── Right: Rotating Globe ── */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, x: 30 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative hidden lg:flex items-center justify-center"
-          >
-            {/* Atmospheric glow behind globe */}
-            <div className="absolute inset-8 rounded-full bg-primary/15 blur-3xl animate-glow pointer-events-none" />
-
-            {/* Globe container */}
-            <div
-              className="relative rounded-full overflow-hidden border border-primary/20 shadow-2xl shadow-black/60 w-full"
-              style={{ aspectRatio: "1/1" }}
-            >
-              <RotatingGlobe className="absolute inset-0" />
-            </div>
-
-            {/* Floating badges */}
-            {floatingBadges.map((badge, i) => (
-              <motion.div
-                key={i}
-                className={cn("absolute glass rounded-2xl px-4 py-3 flex items-center gap-3 shadow-xl shadow-black/10 min-w-[170px]", badge.pos)}
-                animate={{ y: [0, i % 2 === 0 ? -10 : 10, 0] }}
-                transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: badge.delay }}
-              >
-                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", badge.bg)}>
-                  {badge.icon}
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 font-medium leading-none mb-1">{badge.label}</p>
-                  <p className="text-sm font-bold text-gray-900">{badge.value}</p>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-
-        </div>
-      </div>
-
-      {/* Bottom fade to next section */}
-      <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-background to-transparent pointer-events-none" />
-    </section>
-  );
-}
-
-function LiveStats() {
-  const stats = [
-    { label: "Farmers Enrolled", value: 47000, suffix: "+", icon: <Sprout className="w-5 h-5 text-primary" /> },
-    { label: "Tonnes CO₂ Sequestered", value: 2.3, suffix: "M", decimals: 1, icon: <Wind className="w-5 h-5 text-accent" /> },
-    { label: "Farmer Earnings", prefix: "$", value: 18.4, suffix: "M", decimals: 1, icon: <LineChart className="w-5 h-5 text-secondary" /> },
-    { label: "Verification Rate", value: 98, suffix: "%", icon: <ShieldCheck className="w-5 h-5 text-primary" /> },
-  ];
-
-  return (
-    <section className="py-12 bg-card border-y border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
-          {stats.map((stat, idx) => (
-            <div key={idx} className="flex flex-col items-center sm:items-start text-center sm:text-left">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="p-2 bg-muted rounded-lg">{stat.icon}</div>
-                <span className="text-sm font-medium text-muted-foreground">{stat.label}</span>
-              </div>
-              <div className="text-3xl md:text-5xl font-display font-bold text-foreground tracking-tight">
-                {stat.prefix}
-                <CountUp end={stat.value} duration={2.5} decimals={stat.decimals || 0} enableScrollSpy scrollSpyOnce />
-                {stat.suffix}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+  return <HeroCarousel />;
 }
 
 function AppDownloadAndPortalsSection() {
@@ -1158,7 +781,7 @@ function AboutSection() {
   const partners = ["Open Forest Protocol", "Treeeconomy", "Esoko", "Google Earth"];
 
   return (
-    <section id="about" className="py-24 bg-card">
+    <section id="about" className="scroll-mt-24 py-24 bg-card">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Mission */}
         <div className="grid lg:grid-cols-2 gap-16 items-center mb-20">
@@ -1170,12 +793,22 @@ function AboutSection() {
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary font-semibold text-sm mb-6 border border-primary/20">
               <Info className="w-4 h-4" /> About SikaFields
             </div>
-            <h2 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-6">
-              Our mission is to <span className="text-primary">reduce greenhouse gas emissions</span> while creating economic empowerment.
+            <h2 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-4">
+              Mission and <span className="text-primary">Vision</span>
             </h2>
-            <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-              For farmers and rural communities across Africa, we bridge the gap between the fields and global carbon markets — bringing science-backed impact where it matters most.
+            <p className="text-sm font-semibold tracking-widest uppercase text-muted-foreground mb-6">
+              Our purpose and long-term ambition
             </p>
+            <div className="space-y-5 mb-8">
+              <div className="border-l-4 border-primary pl-5">
+                <h3 className="text-sm font-bold tracking-widest uppercase text-primary mb-2">Mission</h3>
+                <p className="text-lg text-foreground/85 leading-relaxed">We harness technology to turn smallholder farms into verified carbon sinks—unlocking global finance, restoring ecosystems, and driving Africa’s climate resilience.</p>
+              </div>
+              <div className="border-l-4 border-accent pl-5">
+                <h3 className="text-sm font-bold tracking-widest uppercase text-primary mb-2">Vision</h3>
+                <p className="text-lg text-foreground/85 leading-relaxed">To lead Africa’s climate transformation by building the most trusted platform for nature-based carbon solutions at scale.</p>
+              </div>
+            </div>
             <div className="space-y-4 mb-8">
               <div className="p-5 bg-muted/60 rounded-2xl border border-border">
                 <div className="flex items-start gap-3">
@@ -1217,80 +850,30 @@ function AboutSection() {
             </div>
           </motion.div>
 
-          {/* Visual: real farming photo + floating stat cards */}
+          {/* Team photo supplied by SikaFields */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="relative h-[480px]"
+            className="group relative overflow-hidden rounded-[2rem] border border-primary/10 bg-background shadow-2xl shadow-primary/10"
           >
-            {/* Photo */}
-            <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl">
+            <div className="relative aspect-[4/3] overflow-hidden bg-muted">
               <img
-                src="/about-farming.jpg"
-                alt="Farmer planting a seedling in Ghana"
-                className="w-full h-full object-cover"
+                src={`${import.meta.env.BASE_URL}sikafields-team.webp`}
+                alt="SikaFields team gathered outdoors beside a building and palm trees"
+                width={1024}
+                height={768}
+                className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
-              {/* Soft dark gradient at top and bottom for card readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10 rounded-3xl" />
             </div>
-
-            {/* Bottom caption strip */}
-            <div className="absolute bottom-0 left-0 right-0 px-6 py-4 flex items-center gap-3">
-              <div className="flex-1 min-w-0">
-                <p className="text-white font-semibold text-sm leading-tight">Smallholder farmer, Ghana</p>
-                <p className="text-white/60 text-xs">Planting carbon-sequestering trees on enrolled land</p>
-              </div>
-              <div className="shrink-0 flex items-center gap-1.5 bg-white/15 backdrop-blur rounded-full px-3 py-1.5">
-                <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-white text-xs font-semibold">Live Program</span>
+            <div className="flex items-start gap-4 border-t border-border/70 px-6 py-5 sm:px-7 sm:py-6">
+              <span aria-hidden="true" className="mt-1.5 h-1.5 w-8 shrink-0 rounded-full bg-accent" />
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">People behind the work</p>
+                <p className="mt-1 font-display text-xl font-bold tracking-tight text-foreground">The SikaFields team</p>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Technology, nature and people working toward Africa’s climate resilience.</p>
               </div>
             </div>
-
-            {/* Floating stat — top-left */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity }}
-              className="absolute top-5 left-5 bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl flex items-center gap-3"
-            >
-              <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Active Operations</p>
-                <p className="font-bold text-gray-900 text-sm">4 Countries</p>
-              </div>
-            </motion.div>
-
-            {/* Floating stat — top-right */}
-            <motion.div
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 5, repeat: Infinity, delay: 1 }}
-              className="absolute top-5 right-5 bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl flex items-center gap-3"
-            >
-              <div className="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-secondary" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Registered Under</p>
-                <p className="font-bold text-gray-900 text-sm">DIFC · Dubai</p>
-              </div>
-            </motion.div>
-
-            {/* Floating stat — mid-right */}
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, delay: 0.7 }}
-              className="absolute top-1/2 -translate-y-1/2 right-5 bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl flex items-center gap-3"
-            >
-              <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                <DollarSign className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Avg Farmer Earn</p>
-                <p className="font-bold text-gray-900 text-sm">+$520/year</p>
-              </div>
-            </motion.div>
           </motion.div>
         </div>
 
@@ -1341,10 +924,10 @@ function AboutSection() {
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-5">
               Full-lifecycle credits backed by{" "}
-              <span className="text-primary">17 years of field infrastructure</span>
+              <span className="text-primary">18 years of field infrastructure</span>
             </h2>
             <p className="text-muted-foreground text-lg leading-relaxed">
-              A spinout of Esoko, SikaFields leverages 17 years of digital agri-infrastructure and direct access to 2 million verified smallholder farmers to manage the complete carbon credit lifecycle — from enrollment through MRV, registry issuance, and transparent benefit distribution.
+              A spinout of Esoko, SikaFields leverages 18 years of digital agri-infrastructure and direct access to 2 million verified smallholder farmers to manage the complete carbon credit lifecycle — from enrollment through MRV, registry issuance, and transparent benefit distribution.
             </p>
           </motion.div>
 
@@ -1355,7 +938,7 @@ function AboutSection() {
                 icon: <SatelliteDish className="w-5 h-5" />,
                 color: "bg-primary/10 text-primary border-primary/15",
                 title: "Esoko Foundation",
-                body: "Built on 17 years of mobile field infrastructure with direct access to 2M+ verified smallholder farmers across Africa and India.",
+                body: "Built on 18 years of mobile field infrastructure with direct access to 2M+ verified smallholder farmers across Africa and India.",
               },
               {
                 icon: <Smartphone className="w-5 h-5" />,
@@ -1956,7 +1539,7 @@ function LeadershipSection() {
       border: "#bbf7d0",
       headline: "The engine room. Where every carbon farm starts.",
       updates: [
-        "47,000+ farmers enrolled across the Western, Northern, and Volta regions",
+        "Field teams support farmer enrolment and follow up across project areas.",
         "127 community field coordinators trained in Q1 2026",
         "Farm-level MRV audits running every 90 days with satellite + ground-truth checks",
       ],
@@ -2256,11 +1839,6 @@ function LeadershipSection() {
 
 function TrustWallSection() {
   const proofs = [
-    { type: "stat", category: "Farmers Enrolled", headline: "47,000+", sub: "Verified smallholder farmers enrolled — primarily across Ghana's Ashanti, Brong-Ahafo, Northern and Upper East regions", color: "#16a34a", bg: "#f0faf4", border: "#bbf7d0", owners: [{ name: "Daniel Asare-Kyei", role: "CEO", bgPos: "0% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Charlotte Owusu-Ansah", role: "CTAO", bgPos: "0% 82%", bgSize: "320% 265%", img: "leadership" }] },
-    { type: "stat", category: "Tonnes CO₂ Sequestered", headline: "47,000+", sub: "Verified tonnes of CO₂ sequestered across enrolled plots — measured by satellite and validated by independent verifiers", color: "#0f766e", bg: "#f0fdfa", border: "#99f6e4", owners: [{ name: "Valentijn Venus", role: "CPRO", bgPos: "100% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Vijay Palat", role: "CSSO", bgPos: "47% 82%", bgSize: "320% 265%", img: "leadership" }] },
-    { type: "stat", category: "Farmer Earnings", headline: "2.3M", sub: "GHS 2.3M disbursed directly to farmer wallets via MTN MoMo and Vodafone Cash — 60% of carbon revenue returned to growers", color: "#b45309", bg: "#fffbeb", border: "#fde68a", owners: [{ name: "William Osei Agyemang", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Charlotte Owusu-Ansah", role: "CTAO", bgPos: "0% 82%", bgSize: "320% 265%", img: "leadership" }] },
-    { type: "stat", category: "Carbon Revenue", headline: "$18.4M", sub: "Carbon revenue generated across verified agroforestry projects — distributed to farmers, operations, and reinvested in expansion", color: "#ca8a04", bg: "#fefce8", border: "#fde68a", owners: [{ name: "William Osei Agyemang", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Derrick Adu Gyamfi", role: "Capital Advisor", bgPos: "0% 42%", bgSize: "320% 340%", img: "advisory" }] },
-    { type: "cert", category: "Verification Rate", headline: "98%", sub: "Plot-level verification accuracy confirmed across 47,000+ enrolled plots — satellite cross-referenced with field agent ground-truth data", color: "#7c3aed", bg: "#faf5ff", border: "#e9d5ff", owners: [{ name: "Valentijn Venus", role: "CPRO", bgPos: "100% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Dr. Cheryl Sterling", role: "Policy Advisor", bgPos: "50% 42%", bgSize: "320% 340%", img: "advisory" }] },
     { type: "cert", category: "Regulatory", headline: "DIFC Registered", sub: "Dubai International Financial Centre entity — enabling institutional access to Gulf and EU compliance buyers", color: "#0891b2", bg: "#f0f9ff", border: "#bae6fd", owners: [{ name: "William Osei Agyemang", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", img: "leadership" }, { name: "Vijay Palat", role: "CSSO", bgPos: "47% 82%", bgSize: "320% 265%", img: "leadership" }] },
     { type: "cert", category: "Farmer Retention", headline: "96%", sub: "Annual farmer re-enrollment rate in Ghana — driven by consistent mobile money payments and visible income uplift", color: "#16a34a", bg: "#f0faf4", border: "#bbf7d0", owners: [{ name: "Charlotte Owusu-Ansah", role: "CTAO", bgPos: "0% 82%", bgSize: "320% 265%", img: "leadership" }, { name: "Festus W. Amoyaw", role: "Agribiz Advisor", bgPos: "100% 42%", bgSize: "320% 340%", img: "advisory" }] },
     { type: "cert", category: "Legal Framework", headline: "Multi-Jurisdiction", sub: "Legal structure spanning Ghana, India, Nigeria, and UAE/DIFC — covering full farmer-to-registry-to-buyer chain", color: "#dc2626", bg: "#fff5f5", border: "#fecaca", owners: [{ name: "Nana Ama Boateng-Kagyah", role: "Legal Advisor", bgPos: "0% 90%", bgSize: "320% 340%", img: "advisory" }, { name: "William Osei Agyemang", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", img: "leadership" }] },
@@ -2337,7 +1915,7 @@ function FieldDispatchesSection() {
   const dispatches = [
     { from: "Daniel Asare-Kyei", suffix: "PhD", role: "CEO", bgPos: "0% 6%", bgSize: "320% 265%", color: "#16a34a", date: "Mar 19, 2026", subject: "Ghana Field Update — Brong-Ahafo Agroforestry Expansion", body: "Our Brong-Ahafo region cocoa-shade agroforestry cluster has enrolled an additional 4,200 smallholders this quarter, bringing the Ghanaian total to over 28,000 active farmers. Kofi Mensah's plot in Techiman North recorded 1.4 tCO₂ sequestered in the first 90 days — above our baseline projection. Community field days in Sunyani and Kintampo are driving organic referrals at a 32% rate. Northern Region pipeline is on track for Q3 enrollment.", tag: "Field Report" },
     { from: "William Osei Agyemang", suffix: "", role: "CFO", bgPos: "50% 6%", bgSize: "320% 265%", color: "#ca8a04", date: "Mar 17, 2026", subject: "Farmer Revenue Distribution — Q1 Ghana Payments", body: "Cumulative mobile money disbursements to Ghanaian farmers have reached GHS 2.3M, paid via MTN MoMo and Vodafone Cash across Ashanti, Brong-Ahafo, Northern and Upper East regions. Average farmer payout: GHS 101 per quarter — a 34% income supplement above baseline. In-kind seedlings and agronomic inputs delivered to 6,400 households in Tamale and Wa districts. Working capital for Q2 disbursements is fully secured.", tag: "Finance" },
-    { from: "Valentijn Venus", suffix: "", role: "CPRO", bgPos: "100% 6%", bgSize: "320% 265%", color: "#7c3aed", date: "Mar 15, 2026", subject: "MRV Validation — Ashanti & Northern Region Plots", body: "Satellite validation pass across 47,000+ enrolled plots confirms 98% accuracy. Ghana-specific: our shea belt plots in the Upper East (Bolgatanga cluster) are showing ±1.9% variance from direct soil measurement — our best result yet. Millet and cassava intercropping in Northern Region adds measurable biomass accumulation beyond baseline. Field teams dispatched to 212 flagged NDVI anomalies in Kumasi peri-urban zone. Verra PDD review scheduled for April.", tag: "Science" },
+    { from: "Valentijn Venus", suffix: "", role: "CPRO", bgPos: "100% 6%", bgSize: "320% 265%", color: "#7c3aed", date: "Mar 15, 2026", subject: "MRV Validation — Ashanti & Northern Region Plots", body: "Satellite monitoring and field checks help teams review changes across project areas. Field teams follow up on observations and continue developing methodology-specific monitoring plans.", tag: "Science" },
     { from: "Charlotte Owusu-Ansah", suffix: "", role: "CTAO", bgPos: "0% 82%", bgSize: "320% 265%", color: "#db2777", date: "Mar 14, 2026", subject: "Ops Update — Community Field Coordinator Network, Ghana", body: "84 community field coordinators across Ashanti, Brong-Ahafo, Northern and Upper East regions completed our Q1 refresher training in Kumasi and Tamale. 11 coordinators promoted to Senior Field Agent — all drawn from enrolled farming communities. The SikaFields App WhatsApp integration now delivers weekly carbon balance updates in Twi, Dagbani, and Hausa. Farmer satisfaction across Ghana sits at 4.7/5; re-enrollment rate 96%.", tag: "Operations" },
   ];
 
@@ -2535,10 +2113,10 @@ function HowItWorks() {
   ];
 
   const buyerSteps = [
-    { title: "Browse Projects", desc: "Explore verified agroforestry projects across Africa & India with full transparency.", icon: <Globe className="w-6 h-6 text-white" /> },
-    { title: "Purchase Credits", desc: "Buy Gold Standard-certified credits with instant registry confirmation.", icon: <DollarSign className="w-6 h-6 text-white" /> },
-    { title: "Track Impact", desc: "Live dashboard showing farm-level data, satellite imagery, and farmer earnings.", icon: <BarChart2 className="w-6 h-6 text-white" /> },
-    { title: "Report Results", desc: "Auto-generate ESG reports and retirement certificates for compliance.", icon: <FileText className="w-6 h-6 text-white" /> },
+    { title: "Explore Programmes", desc: "Review SAMS, GSRAM and MGSSAMS, their methodologies and current development stages.", icon: <Globe className="w-6 h-6 text-white" /> },
+    { title: "Discuss Participation", desc: "Contact the team about partnership opportunities and future credit availability.", icon: <DollarSign className="w-6 h-6 text-white" /> },
+    { title: "Review Evidence", desc: "Explore reported farm mapping and the monitoring requirements for each methodology.", icon: <BarChart2 className="w-6 h-6 text-white" /> },
+    { title: "Confirm Milestones", desc: "Credit purchases and reporting depend on the applicable registration, verification and issuance processes.", icon: <FileText className="w-6 h-6 text-white" /> },
   ];
 
   return (
@@ -2547,7 +2125,7 @@ function HowItWorks() {
         <div className="text-center max-w-3xl mx-auto mb-14">
           <h2 className="text-primary font-semibold tracking-wide uppercase text-sm mb-3">How It Works</h2>
           <h3 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-6">How SikaFields Works<br className="hidden md:block" /> Across Ghana</h3>
-          <p className="text-muted-foreground text-lg">SikaFields combines satellite monitoring, field verification, AI and international carbon standards to help farmers generate verified carbon credits.</p>
+          <p className="text-muted-foreground text-lg">Three programmes across seven Ghanaian regions combine agroforestry and regenerative agriculture with farm mapping and methodology-specific monitoring. Explore reported progress toward a 160,000-hectare development target.</p>
         </div>
 
         <GhanaExplorerSection />
@@ -2695,7 +2273,6 @@ function ImpactMapSection() {
             
             <div className="space-y-6">
               {[
-                { label: "Total Farmers", value: "47,000+", color: "bg-primary" },
                 { label: "Active Countries", value: "14", color: "bg-accent" },
                 { label: "Hectares Restored", value: "1.2M", color: "bg-secondary" }
               ].map((stat, i) => (
@@ -2882,13 +2459,6 @@ function FarmerStories() {
   const featured = FARMER_STORIES[0];
   const rest = FARMER_STORIES.slice(1);
 
-  const communityStats = [
-    { label: "Farmers Enrolled", value: "47,000+", icon: <Users className="w-5 h-5 text-primary" /> },
-    { label: "CO₂ Sequestered", value: "2.3M tonnes", icon: <Leaf className="w-5 h-5 text-emerald-400" /> },
-    { label: "Countries Active", value: "14 regions", icon: <Globe className="w-5 h-5 text-accent" /> },
-    { label: "Avg Extra Income", value: "$520 / yr", icon: <TrendingUp className="w-5 h-5 text-amber-400" /> },
-  ];
-
   return (
     <section id="farmers" className="relative py-28 overflow-hidden bg-gradient-to-b from-[hsl(160_20%_97%)] to-[hsl(160_28%_6%)]">
 
@@ -2995,34 +2565,6 @@ function FarmerStories() {
           <div className="absolute top-0 right-0 bottom-6 w-24 bg-gradient-to-l from-[hsl(160_28%_6%)] to-transparent pointer-events-none" />
         </div>
 
-        {/* ── Community stats bar ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4"
-        >
-          {communityStats.map((stat, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
-              className="rounded-2xl bg-white/5 border border-white/10 p-5 flex items-center gap-3 hover:bg-white/8 transition-colors"
-            >
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                {stat.icon}
-              </div>
-              <div>
-                <p className="text-white font-bold text-lg leading-none">{stat.value}</p>
-                <p className="text-white/40 text-xs mt-0.5">{stat.label}</p>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
       </div>
     </section>
   );
@@ -3126,8 +2668,6 @@ function TrustTicker() {
 }
 
 function Newsletter() {
-  const [email, setEmail] = useState("");
-  
   return (
     <section className="py-24 bg-card relative overflow-hidden">
       {/* Decorative circle */}
@@ -3137,24 +2677,30 @@ function Newsletter() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">Join the movement.</h2>
         <p className="text-xl text-muted-foreground mb-10">
-          Be part of a community of 5,000+ farmers, buyers, and climate advocates. Get updates on new projects and market insights.
+          Be part of a community of 5,000+ farmers, buyers, and climate advocates. Choose how you’d like to take part.
         </p>
-        
-        <form 
-          className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto"
-          onSubmit={(e) => { e.preventDefault(); alert("Thanks for joining!"); setEmail(""); }}
-        >
-          <input 
-            type="email" 
-            placeholder="Enter your email" 
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="flex-1 px-6 py-4 rounded-xl border-2 border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-lg"
-          />
-          <Button size="lg" type="submit" className="h-[60px] text-lg px-8">Join Waitlist</Button>
-        </form>
-        <p className="text-sm text-muted-foreground mt-4">No spam. Unsubscribe anytime.</p>
+
+        <div className="grid gap-3 text-left sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { label: "Start farming carbon", href: "#farmers", icon: <Sprout className="w-5 h-5" />, tone: "bg-primary/10 text-primary" },
+            { label: "Buy verified credits", href: "#buyers", icon: <Globe className="w-5 h-5" />, tone: "bg-accent/10 text-accent" },
+            { label: "Send us a message", href: "#contact", icon: <Mail className="w-5 h-5" />, tone: "bg-secondary/10 text-secondary" },
+          ].map((action) => (
+            <a
+              key={action.label}
+              href={action.href}
+              className="group flex min-h-20 items-center justify-between gap-3 rounded-2xl border border-border bg-background px-5 py-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              <span className="flex items-center gap-3">
+                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", action.tone)}>
+                  {action.icon}
+                </span>
+                <span className="font-semibold text-foreground">{action.label}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -3359,6 +2905,7 @@ function Footer() {
                           <input
                             type="text"
                             placeholder="e.g. Kwame Mensah"
+                            required
                             value={contactForm.name}
                             onChange={e => setContactForm(f => ({ ...f, name: e.target.value }))}
                             className={cn(fInputCls, contactErrors.name && fErrorCls)}
@@ -3371,6 +2918,7 @@ function Footer() {
                           <input
                             type="email"
                             placeholder="you@example.com"
+                            required
                             value={contactForm.email}
                             onChange={e => setContactForm(f => ({ ...f, email: e.target.value }))}
                             className={cn(fInputCls, contactErrors.email && fErrorCls)}
@@ -3397,6 +2945,7 @@ function Footer() {
                         <textarea
                           rows={5}
                           placeholder="Tell us how we can help you…"
+                          required
                           value={contactForm.message}
                           onChange={e => setContactForm(f => ({ ...f, message: e.target.value }))}
                           className={cn(fInputCls, "resize-none", contactErrors.message && fErrorCls)}
@@ -3432,7 +2981,7 @@ function Footer() {
 
           {/* Brand + social */}
           <div className="col-span-2 lg:col-span-2">
-            <img src="/sikafields-logo-new.png" alt="SikaFields" className="h-10 w-auto mb-5" />
+            <img src={`${import.meta.env.BASE_URL}sikafields-logo-light.png`} alt="SikaFields" width={2048} height={547} className="h-10 w-auto mb-5" />
             <p className="text-white/40 text-sm max-w-xs mb-7 leading-relaxed">
               Empowering smallholder farmers to participate in global carbon markets. Science-backed, community-powered.
             </p>
@@ -3516,7 +3065,6 @@ export default function LandingPage() {
       <main>
         <HeroSection />
         <AppDownloadAndPortalsSection />
-        <LiveStats />
         <AboutSection />
         <LeadershipSection />
         <TrustWallSection />

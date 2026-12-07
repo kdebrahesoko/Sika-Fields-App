@@ -1,86 +1,94 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { MapPin } from "lucide-react";
+import { forwardRef, useState } from "react";
+import { MapPin, ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { GalleryImage, GalleryCategory } from "@/hooks/useGalleryImages";
+import type { GalleryPhoto, GalleryCategory } from "@/hooks/useGalleryImages";
 
-const CATEGORY_COLORS: Record<GalleryCategory, string> = {
-  "Reforestation": "bg-emerald-700/90 text-emerald-50",
-  "Agroforestry": "bg-lime-700/90 text-lime-50",
-  "Community Work": "bg-amber-700/90 text-amber-50",
-  "Technology": "bg-sky-700/90 text-sky-50",
+export const CATEGORY_TONE: Record<GalleryCategory, string> = {
+  "Agroforestry": "#3f7a4a",
+  "Community Work": "#c2701f",
+  "Technology": "#2f6f7e",
+  "Team & Partnerships": "#8a4b6b",
 };
 
 interface ImageCardProps {
-  image: GalleryImage;
-  index: number;
+  image: GalleryPhoto;
   onClick: () => void;
+  eager?: boolean;
 }
 
-export default function ImageCard({ image, index, onClick }: ImageCardProps) {
+const ImageCard = forwardRef<HTMLButtonElement, ImageCardProps>(function ImageCard(
+  { image, onClick, eager },
+  ref,
+) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const tone = CATEGORY_TONE[image.category] ?? "#3f7a4a";
+  const ratio = image.width && image.height ? `${image.width} / ${image.height}` : "4 / 3";
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.35), ease: [0.22, 1, 0.36, 1] }}
-      className="group relative overflow-hidden rounded-2xl cursor-pointer bg-stone-100 shadow-md hover:shadow-xl transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      onClick={onClick}
-      onKeyDown={(e) => e.key === "Enter" && onClick()}
-      tabIndex={0}
-      role="button"
-      aria-label={`View ${image.title}`}
-    >
-      <div className="relative overflow-hidden rounded-2xl">
-        <motion.img
-          src={image.imageUrl}
-          alt={image.alt}
-          loading="lazy"
-          className="w-full h-auto block"
-          whileHover={{ scale: 1.05 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        />
-
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
-          initial={{ opacity: 0 }}
-          whileHover={{ opacity: 1 }}
-          transition={{ duration: 0.3 }}
-        />
-
-        <motion.div
-          className="absolute inset-0 flex flex-col justify-end p-3.5 gap-0.5"
-          initial={{ opacity: 0, y: 6 }}
-          whileHover={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.04 }}
-        >
-          <p className="text-white font-semibold text-sm leading-snug line-clamp-2 font-['Sora',sans-serif]">
-            {image.title}
-          </p>
-          {image.description && (
-            <p className="text-white/75 text-xs leading-relaxed line-clamp-2 font-['Inter',sans-serif]">
-              {image.description}
-            </p>
-          )}
-          {image.location && (
-            <p className="flex items-center gap-1 text-white/55 text-xs mt-0.5">
-              <MapPin className="w-3 h-3 shrink-0" />
-              {image.location}
-            </p>
-          )}
-        </motion.div>
-
-        <div className="absolute top-2.5 left-2.5">
-          <span
-            className={cn(
-              "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide font-['Inter',sans-serif]",
-              CATEGORY_COLORS[image.category] ?? "bg-gray-700/90 text-gray-50"
-            )}
-          >
-            {image.category}
+    <figure className="group m-0">
+      <button
+        ref={ref}
+        type="button"
+        onClick={onClick}
+        aria-label={`Open photo: ${image.title}`}
+        data-testid={`card-gallery-${image._id}`}
+        className="relative block w-full overflow-hidden rounded-[6px] bg-[#e6dcc4] text-left outline-none ring-offset-4 ring-offset-[#f3ecdc] focus-visible:ring-2 focus-visible:ring-[#1f4d3a]"
+        style={{ aspectRatio: ratio }}
+      >
+        {!loaded && !failed && (
+          <span aria-hidden className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#e9dfc7] to-[#ddcfae]" />
+        )}
+        {failed ? (
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#6b5d40] text-xs">
+            <ImageOff className="w-5 h-5" aria-hidden />
+            Photo unavailable
           </span>
-        </div>
-      </div>
-    </motion.div>
+        ) : (
+          <img
+            src={image.thumbnailUrl}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+            className={cn(
+              "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none",
+              loaded ? "opacity-100" : "opacity-0",
+              "group-hover:scale-[1.035] group-focus-within:scale-[1.035] motion-reduce:group-hover:scale-100",
+            )}
+          />
+        )}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#132a20]/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-3 left-3 right-3 translate-y-2 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:translate-y-0 text-[#fbf6ea] text-sm font-medium"
+        >
+          View photo
+        </span>
+      </button>
+      <figcaption className="mt-3 flex items-start gap-2.5 px-0.5">
+        <span aria-hidden className="mt-[7px] h-2 w-2 shrink-0 rounded-full" style={{ background: tone }} />
+        <span className="min-w-0">
+          <span className="block font-['Fraunces',serif] text-[1.02rem] leading-snug text-[#1d2b22]">{image.title}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-[#6d6550]">
+            <span>{image.category}</span>
+            {image.location && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3 w-3" aria-hidden />
+                {image.location}
+              </span>
+            )}
+          </span>
+        </span>
+      </figcaption>
+    </figure>
   );
-}
+});
+
+export default ImageCard;

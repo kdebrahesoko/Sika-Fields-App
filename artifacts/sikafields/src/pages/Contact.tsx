@@ -225,7 +225,7 @@ export default function ContactPage() {
                 <>
                   <div className="mb-8">
                     <h2 className="text-2xl font-display font-bold text-foreground">Send us a message</h2>
-                    <p className="text-muted-foreground text-sm mt-1">All fields marked <span className="text-red-500">*</span> are required.</p>
+                    <p className="text-muted-foreground text-sm mt-1">Fields marked <span className="text-red-500">*</span> are required.</p>
                   </div>
 
                   <form onSubmit={handleSubmit} className="space-y-5">
@@ -235,6 +235,7 @@ export default function ContactPage() {
                         <input
                           type="text"
                           placeholder="e.g. Kwame Mensah"
+                          required
                           value={form.name}
                           onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                           className={cn(inputCls, errors.name && errorInputCls)}
@@ -244,6 +245,7 @@ export default function ContactPage() {
                         <input
                           type="email"
                           placeholder="you@example.com"
+                          required
                           value={form.email}
                           onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
                           className={cn(inputCls, errors.email && errorInputCls)}
@@ -267,6 +269,7 @@ export default function ContactPage() {
                       <textarea
                         rows={6}
                         placeholder="Tell us how we can help you..."
+                        required
                         value={form.message}
                         onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
                         className={cn(inputCls, "resize-none", errors.message && errorInputCls)}

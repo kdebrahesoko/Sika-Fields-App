@@ -4,6 +4,7 @@ import GhanaRegionsMap from "./GhanaRegionsMap";
 import RegionInfoPanel from "./RegionInfoPanel";
 import MrvTimeline from "./MrvTimeline";
 import LiveStats from "./LiveStats";
+import ProgrammeSummaries from "./ProgrammeSummaries";
 import type { GhanaRegion } from "./data";
 
 export default function GhanaExplorerSection() {
@@ -48,6 +49,8 @@ export default function GhanaExplorerSection() {
         </div>
       </motion.div>
 
+      <ProgrammeSummaries />
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -56,7 +59,7 @@ export default function GhanaExplorerSection() {
         className="mb-14"
       >
         <h4 className="text-center text-sm font-bold uppercase tracking-wide text-muted-foreground mb-8">
-          The MRV Workflow — From Farm to Credit
+          The MRV workflow, from farm to credit
         </h4>
         <MrvTimeline />
       </motion.div>

@@ -21,6 +21,9 @@ export default function LiveStats() {
           <p className="text-xs text-muted-foreground font-medium mt-1 leading-snug">{stat.label}</p>
         </motion.div>
       ))}
+      <p className="col-span-full text-center text-xs text-muted-foreground mt-1">
+        Combined portfolio figures as reported. Mapping totals exclude GSRAM, whose figures are pending. Mapped area is not verified area, and no carbon credits have been issued from these figures.
+      </p>
     </div>
   );
 }

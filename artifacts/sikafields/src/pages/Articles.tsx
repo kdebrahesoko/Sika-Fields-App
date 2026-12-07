@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { matchesLocalizedSearch } from "@/lib/language";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -274,12 +275,7 @@ export default function ArticlesPage() {
       if (activeKind !== "all" && a.kind !== activeKind) return false;
       if (activeTag && !a.tags.includes(activeTag)) return false;
       if (search.trim()) {
-        const q = search.toLowerCase();
-        return (
-          a.title.toLowerCase().includes(q) ||
-          a.excerpt.toLowerCase().includes(q) ||
-          a.tags.some((t) => t.toLowerCase().includes(q))
-        );
+        return matchesLocalizedSearch(search, [a.title, a.excerpt, ...a.tags]);
       }
       return true;
     });

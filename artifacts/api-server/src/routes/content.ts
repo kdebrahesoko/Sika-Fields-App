@@ -1,7 +1,9 @@
 import { Router, type Request, type Response } from "express";
 import { getSanityWriteClient } from "../lib/sanity-write";
+import galleryRouter from "./gallery";
 
 const router = Router();
+router.use(galleryRouter);
 
 const ALL_ARTICLES_QUERY = `
   *[_type in ["blog", "news", "event"]] | order(coalesce(publishedAt, startsAt) desc) {
@@ -96,34 +98,6 @@ const ALL_EVENTS_QUERY = `
   }
 `;
 
-const GALLERY_IMAGES_QUERY = `
-  *[_type == "galleryImage"] | order(featured desc, publishedAt desc)[0...12] {
-    _id,
-    title,
-    category,
-    description,
-    "imageUrl": image.asset->url,
-    "alt": image.alt,
-    location,
-    featured,
-    publishedAt
-  }
-`;
-
-const GALLERY_IMAGES_BY_CATEGORY_QUERY = `
-  *[_type == "galleryImage" && category == $category] | order(featured desc, publishedAt desc)[0...12] {
-    _id,
-    title,
-    category,
-    description,
-    "imageUrl": image.asset->url,
-    "alt": image.alt,
-    location,
-    featured,
-    publishedAt
-  }
-`;
-
 router.get("/articles", async (_req: Request, res: Response) => {
   try {
     const client = getSanityWriteClient();
@@ -157,21 +131,6 @@ router.get("/events", async (_req: Request, res: Response) => {
     res.json(docs);
   } catch (err) {
     console.error("GET /content/events error:", err);
-    res.json([]);
-  }
-});
-
-router.get("/gallery", async (req: Request, res: Response) => {
-  try {
-    const { category } = req.query;
-    const client = getSanityWriteClient();
-    if (!client) { res.json([]); return; }
-    const query = category ? GALLERY_IMAGES_BY_CATEGORY_QUERY : GALLERY_IMAGES_QUERY;
-    const params = category ? { category } : {};
-    const docs = await client.fetch(query, params);
-    res.json(docs);
-  } catch (err) {
-    console.error("GET /content/gallery error:", err);
     res.json([]);
   }
 });

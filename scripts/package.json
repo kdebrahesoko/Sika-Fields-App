@@ -9,6 +9,8 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "tsx": "catalog:"
+    "@workspace/integrations-openai-ai-server": "workspace:*",
+    "tsx": "catalog:",
+    "typescript": "~5.9.3"
   }
 }
