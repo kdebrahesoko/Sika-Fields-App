@@ -192,7 +192,7 @@ function AnnouncementBanner() {
       <div className="max-w-7xl mx-auto flex items-center justify-between text-sm font-medium">
         <div className="flex-1 text-center sm:text-left flex items-center justify-center sm:justify-start gap-2">
           <span className="bg-accent-foreground/20 px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider hidden sm:inline-block">New</span>
-          <span>The 2026 Voluntary Carbon Market Report is here. <a href="#" className="underline underline-offset-2 hover:text-white/80 transition-colors font-bold">Read the insights →</a></span>
+          <span>The 2026 Voluntary Carbon Market Report is here. <a href="https://relae.co/blog/voluntary-carbon-market-trends-2026" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white/80 transition-colors font-bold">Read the insights →</a></span>
         </div>
         <button onClick={() => setIsVisible(false)} className="p-1 hover:bg-accent-foreground/10 rounded-full transition-colors">
           <X className="w-4 h-4" />
