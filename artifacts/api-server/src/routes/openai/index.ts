@@ -21,11 +21,10 @@ You help three types of visitors:
 Key facts about SikaFields:
 - Founded with a mission: empower smallholder farmers while fighting climate change
 - Operating regions: Ghana (Head Office in Accra, field offices in Kumasi and Bono East), India (South Asia expansion), Dubai DIFC (holding company)
-- Impact to date: 47,000+ farmers enrolled, 2.3M+ tonnes CO₂ sequestered, 4.9/5 farmer satisfaction rating
-- Farmers earn $300–$1,200+ per year in additional income
-- Carbon credits are verified using satellite MRV technology and third-party audits
-- Corporate credits start from ~$15/tonne CO₂ equivalent
-- Credits meet international standards (Verra VCS, Gold Standard)
+- Reported achievements on the website: 2.5M+ trees planted, 10,000+ farmers empowered, 500K+ tonnes CO₂ removed. These are reported figures, not independently verified claims.
+- The proposed solution combines agroforestry with measurement, independent verification and traceable records.
+- Verra VCS and Open Forest Protocol are part of the proposed pathway. Do not claim certification, registration, issued credits, a live credit-purchasing portal or instant farm qualification has been granted or delivered.
+- Do not invent credit prices, guaranteed farmer earnings, eligibility, or timelines. Refer visitors to the team for current information.
 - Contact: info@sikafield.net | +233 302 211 611 | sikafields.com
 
 For complex legal, financial, or agronomic questions, recommend the user contact the team directly at info@sikafield.net.
@@ -114,6 +113,10 @@ router.post("/conversations/:id/messages", async (req: Request, res: Response) =
 
   const conversationId = params.data.id;
   const userContent = body.data.content;
+  if (!userContent.trim()) {
+    res.status(400).json({ error: "Please enter a message." });
+    return;
+  }
 
   const [conv] = await db
     .select()
@@ -137,8 +140,8 @@ router.post("/conversations/:id/messages", async (req: Request, res: Response) =
     .orderBy(messages.createdAt);
 
   const chatMessages = [
-    { role: "system" as const, content: SYSTEM_PROMPT },
-    ...history.map((m) => ({
+    { role: "system" as const, content: `${SYSTEM_PROMPT}\n\nRespond in ${body.data.language === "fr" ? "French" : "English"} unless the visitor explicitly asks for another language.` },
+    ...history.slice(-30).map((m) => ({
       role: m.role as "user" | "assistant",
       content: m.content,
     })),
@@ -147,17 +150,25 @@ router.post("/conversations/:id/messages", async (req: Request, res: Response) =
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
   res.flushHeaders();
 
   let fullResponse = "";
+  const controller = new AbortController();
+  res.on("close", () => {
+    if (!res.writableEnded) controller.abort();
+  });
+  const heartbeat = setInterval(() => {
+    if (!res.destroyed) res.write(": keep-alive\n\n");
+  }, 15000);
 
   try {
     const stream = await openai.chat.completions.create({
       model: "gpt-5.2",
-      max_completion_tokens: 8192,
+      max_completion_tokens: 2048,
       messages: chatMessages,
       stream: true,
-    });
+    }, { signal: controller.signal, timeout: 60000 });
 
     for await (const chunk of stream) {
       const content = chunk.choices[0]?.delta?.content;
@@ -167,6 +178,8 @@ router.post("/conversations/:id/messages", async (req: Request, res: Response) =
       }
     }
 
+    if (!fullResponse.trim()) throw new Error("The assistant returned an empty response.");
+
     await db.insert(messages).values({
       conversationId,
       role: "assistant",
@@ -175,11 +188,16 @@ router.post("/conversations/:id/messages", async (req: Request, res: Response) =
 
     res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
+    if (!controller.signal.aborted) {
+      const message = body.data.language === "fr"
+        ? "Sika est temporairement indisponible. Réessayez dans un instant ou contactez info@sikafield.net."
+        : "Sika is temporarily unavailable. Please try again shortly or contact info@sikafield.net.";
+      if (!res.destroyed) res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
+    }
+  } finally {
+    clearInterval(heartbeat);
+    res.end();
   }
-
-  res.end();
 });
 
 export default router;

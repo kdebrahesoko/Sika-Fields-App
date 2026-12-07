@@ -2,12 +2,15 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, X, Send, RefreshCw, Leaf } from "lucide-react";
 import { useLocation } from "wouter";
+import { getLanguage, translate, useLanguage } from "@/lib/language";
+import { readChatStream } from "@/lib/chat-stream";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   streaming?: boolean;
+  error?: boolean;
   timestamp: Date;
 }
 
@@ -22,19 +25,22 @@ const STORAGE_KEY = "sf-chat-conversation-id";
 const API_BASE = "/api/openai";
 
 function formatTime(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(getLanguage() === "fr" ? "fr-FR" : "en-GB", {
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
 }
 
-async function apiCreateConversation(): Promise<number> {
+async function apiCreateConversation(signal?: AbortSignal): Promise<number> {
   const res = await fetch(`${API_BASE}/conversations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title: "SikaFields Chat" }),
+    signal,
   });
+  if (!res.ok) throw new Error("Could not start a conversation. Please try again.");
   const data = await res.json();
+  if (!Number.isSafeInteger(data.id) || data.id <= 0) throw new Error("Invalid conversation response.");
   return data.id as number;
 }
 
@@ -53,15 +59,20 @@ async function apiDeleteConversation(id: number): Promise<void> {
 
 export default function ChatWidget() {
   const [location] = useLocation();
+  const language = useLanguage();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [streaming, setStreaming] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const convIdRef = useRef<number | null>(null);
+  const busyRef = useRef(false);
+  const historyVersion = useRef(0);
+  const lastPrompt = useRef("");
 
   const isHidden =
     location.startsWith("/admin") || location.includes("/studio");
@@ -78,10 +89,17 @@ export default function ChatWidget() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return;
     const id = Number(stored);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    const version = ++historyVersion.current;
+    setLoadingHistory(true);
     convIdRef.current = id;
     setConversationId(id);
     apiLoadHistory(id)
       .then((rawMsgs) => {
+        if (historyVersion.current !== version || busyRef.current) return;
         const msgs: Message[] = rawMsgs.map((m) => ({
           id: String(m.id),
           role: m.role as "user" | "assistant",
@@ -91,15 +109,33 @@ export default function ChatWidget() {
         setMessages(msgs);
       })
       .catch(() => {
+        if (historyVersion.current !== version) return;
         localStorage.removeItem(STORAGE_KEY);
         convIdRef.current = null;
         setConversationId(null);
+      })
+      .finally(() => {
+        if (historyVersion.current === version) setLoadingHistory(false);
       });
   }, [open, isHidden]);
 
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    historyVersion.current += 1;
+  }, []);
+
   const sendMessage = useCallback(
     async (content: string) => {
-      if (!content.trim() || streaming) return;
+      if (!content.trim() || busyRef.current || loadingHistory) return;
+      busyRef.current = true;
+      lastPrompt.current = content.trim();
+      const abort = new AbortController();
+      abortRef.current = abort;
+      let timedOut = false;
+      const timeout = window.setTimeout(() => {
+        timedOut = true;
+        abort.abort();
+      }, 90000);
 
       const userMsg: Message = {
         id: `user-${Date.now()}`,
@@ -133,79 +169,69 @@ export default function ChatWidget() {
       try {
         let convId = convIdRef.current;
         if (convId === null) {
-          convId = await apiCreateConversation();
+          convId = await apiCreateConversation(abort.signal);
           convIdRef.current = convId;
           setConversationId(convId);
           localStorage.setItem(STORAGE_KEY, String(convId));
         }
 
-        const abort = new AbortController();
-        abortRef.current = abort;
-
-        const res = await fetch(`${API_BASE}/conversations/${convId}/messages`, {
+        const send = (id: number) => fetch(`${API_BASE}/conversations/${id}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: content.trim() }),
+          body: JSON.stringify({ content: content.trim(), language: getLanguage() }),
           signal: abort.signal,
         });
+        let res = await send(convId);
+        // A stored conversation can expire or be removed on another device.
+        if (res.status === 404) {
+          convId = await apiCreateConversation(abort.signal);
+          convIdRef.current = convId;
+          setConversationId(convId);
+          localStorage.setItem(STORAGE_KEY, String(convId));
+          res = await send(convId);
+        }
 
         if (!res.ok || !res.body) throw new Error("Failed to send message");
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() ?? "";
-          for (const line of lines) {
-            if (!line.startsWith("data: ")) continue;
-            const json = line.slice(6).trim();
-            if (!json) continue;
-            try {
-              const event = JSON.parse(json);
-              if (event.content) {
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === assistantMsgId
-                      ? { ...m, content: m.content + event.content }
-                      : m,
-                  ),
-                );
-              }
-              if (event.done || event.error) markDone();
-            } catch {
-            }
-          }
-        }
+        await readChatStream(res.body, (chunk) => {
+          setMessages((prev) => prev.map((message) =>
+            message.id === assistantMsgId ? { ...message, content: message.content + chunk } : message));
+        });
+        markDone();
       } catch (err) {
-        if ((err as Error).name !== "AbortError") {
+        if ((err as Error).name !== "AbortError" || timedOut) {
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantMsgId
                 ? {
                     ...m,
                     content:
-                      "Sorry, I'm having trouble connecting right now. Please try again or email us at info@sikafield.net.",
+                      translate("Sorry, I'm having trouble connecting right now. Please try again or email us at info@sikafield.net."),
                     streaming: false,
+                    error: true,
                   }
                 : m,
             ),
           );
         }
       } finally {
-        setStreaming(false);
-        abortRef.current = null;
+        window.clearTimeout(timeout);
+        markDone();
+        if (abortRef.current === abort) {
+          setStreaming(false);
+          busyRef.current = false;
+          abortRef.current = null;
+        }
       }
     },
-    [streaming],
+    [loadingHistory],
   );
 
   const handleNewChat = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
+    abortRef.current = null;
+    busyRef.current = false;
+    historyVersion.current += 1;
+    setLoadingHistory(false);
     const id = convIdRef.current;
     if (id !== null) {
       apiDeleteConversation(id).catch(() => {});
@@ -299,7 +325,8 @@ export default function ChatWidget() {
                     {STARTER_PROMPTS.map((prompt) => (
                       <button
                         key={prompt}
-                        onClick={() => sendMessage(prompt)}
+                        onClick={() => sendMessage(translate(prompt, language))}
+                        disabled={loadingHistory || streaming}
                         className="text-left text-xs px-3 py-2.5 rounded-xl border border-green-200 bg-white text-green-800 hover:bg-green-50 hover:border-green-400 transition-colors font-medium shadow-sm"
                       >
                         {prompt}
@@ -309,6 +336,8 @@ export default function ChatWidget() {
                 </div>
               )}
 
+              {loadingHistory && <p className="text-center text-xs text-gray-500" role="status">Loading your conversation…</p>}
+              <div aria-live="polite" aria-relevant="additions text" className="space-y-3">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -321,6 +350,7 @@ export default function ChatWidget() {
                   )}
                   <div className="flex flex-col gap-0.5 max-w-[78%]">
                     <div
+                      translate="no"
                       className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         msg.role === "user"
                           ? "bg-[hsl(145,62%,33%)] text-white rounded-br-sm"
@@ -332,6 +362,11 @@ export default function ChatWidget() {
                         <span className="inline-block w-1 h-3.5 ml-0.5 mb-[-2px] bg-current animate-pulse rounded-sm" />
                       )}
                     </div>
+                    {msg.error && !streaming && (
+                      <button type="button" onClick={() => sendMessage(lastPrompt.current)} className="text-left text-xs font-semibold text-emerald-700 underline">
+                        Try again
+                      </button>
+                    )}
                     <p
                       className={`text-[10px] text-gray-400 ${msg.role === "user" ? "text-right" : "text-left pl-1"}`}
                     >
@@ -340,6 +375,7 @@ export default function ChatWidget() {
                   </div>
                 </div>
               ))}
+              </div>
 
               <div ref={bottomRef} />
             </div>
@@ -353,13 +389,15 @@ export default function ChatWidget() {
                   onKeyDown={handleKeyDown}
                   placeholder="Ask Sika anything…"
                   rows={1}
-                  disabled={streaming}
+                  disabled={streaming || loadingHistory}
+                  aria-label={translate("Your message")}
                   className="flex-1 bg-transparent text-sm resize-none outline-none placeholder-gray-400 text-gray-800 max-h-24 leading-relaxed disabled:opacity-60"
                   style={{ minHeight: "24px" }}
                 />
                 <button
                   onClick={() => sendMessage(input)}
-                  disabled={!input.trim() || streaming}
+                  disabled={!input.trim() || streaming || loadingHistory}
+                  aria-label={translate("Send message")}
                   className="w-8 h-8 rounded-lg bg-[hsl(145,62%,33%)] text-white flex items-center justify-center shrink-0 disabled:opacity-40 hover:bg-[hsl(145,62%,27%)] transition-colors"
                 >
                   <Send className="w-3.5 h-3.5" />

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { matchesLocalizedSearch } from "@/lib/language";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -495,7 +496,7 @@ function AccordionItem({ faq, index }: { faq: FAQ; index: number }) {
 
 function FAQGroup({ faqs, search }: { faqs: FAQ[]; search: string }) {
   const filtered = search.trim()
-    ? faqs.filter(f => f.q.toLowerCase().includes(search.toLowerCase()) || (typeof f.a === "string" && f.a.toLowerCase().includes(search.toLowerCase())))
+    ? faqs.filter(f => matchesLocalizedSearch(search, [f.q, ...(typeof f.a === "string" ? [f.a] : [])]))
     : faqs;
 
   const grouped = filtered.reduce<Record<string, FAQ[]>>((acc, faq) => {

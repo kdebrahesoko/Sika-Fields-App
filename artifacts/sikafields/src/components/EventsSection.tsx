@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEvents, type SikaEvent, type EventFormat } from "@/hooks/useEvents";
+import { getLanguage } from "@/lib/language";
 
 type FilterKey = "all" | "events" | "webinars" | "podcasts";
 
@@ -23,13 +24,13 @@ const FORMAT_META: Record<EventFormat, { label: string; icon: React.ComponentTyp
 };
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", {
+  return new Date(iso).toLocaleDateString(getLanguage() === "fr" ? "fr-FR" : "en-GB", {
     day: "numeric", month: "short", year: "numeric",
   });
 }
 
 function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-GB", {
+  return new Date(iso).toLocaleTimeString(getLanguage() === "fr" ? "fr-FR" : "en-GB", {
     hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short",
   });
 }

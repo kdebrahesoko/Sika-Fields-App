@@ -52,8 +52,21 @@ export interface CreateOpenaiConversationBody {
   title: string;
 }
 
+export type SendOpenaiMessageBodyLanguage =
+  (typeof SendOpenaiMessageBodyLanguage)[keyof typeof SendOpenaiMessageBodyLanguage];
+
+export const SendOpenaiMessageBodyLanguage = {
+  en: "en",
+  fr: "fr",
+} as const;
+
 export interface SendOpenaiMessageBody {
+  /**
+   * @minLength 1
+   * @maxLength 4000
+   */
   content: string;
+  language?: SendOpenaiMessageBodyLanguage;
 }
 
 export interface OpenaiConversationWithMessages {

@@ -264,6 +264,12 @@ components:
       properties:
         content:
           type: string
+          minLength: 1
+          maxLength: 4000
+        language:
+          type: string
+          enum: [en, fr]
+          default: en
       required:
         - content
     OpenaiConversationWithMessages:

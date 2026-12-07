@@ -123,6 +123,13 @@ export const SendOpenaiMessageParams = zod.object({
   id: zod.coerce.number(),
 });
 
+export const sendOpenaiMessageBodyContentMax = 4000;
+
+export const sendOpenaiMessageBodyLanguageDefault = `en`;
+
 export const SendOpenaiMessageBody = zod.object({
-  content: zod.string(),
+  content: zod.string().min(1).max(sendOpenaiMessageBodyContentMax),
+  language: zod
+    .enum(["en", "fr"])
+    .default(sendOpenaiMessageBodyLanguageDefault),
 });

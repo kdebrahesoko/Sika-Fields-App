@@ -20,6 +20,7 @@ import HeroCarousel from "@/components/hero/HeroCarousel";
 import GallerySection from "@/components/GallerySection";
 import EventsSection from "@/components/EventsSection";
 import GhanaExplorerSection from "@/components/ghana-explorer/GhanaExplorerSection";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 // Constants & Data
 const geoUrl = "https://unpkg.com/world-atlas@2.0.2/countries-110m.json";
@@ -531,10 +532,7 @@ function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-4">
-          <div className={cn("flex items-center gap-1 text-sm cursor-pointer transition-colors px-2", scrolled ? "text-foreground/60 hover:text-foreground" : "text-white/60 hover:text-white")}>
-            <Languages className="w-4 h-4" />
-            <span className="font-medium">EN</span>
-          </div>
+          <LanguageSwitcher className={scrolled ? "text-foreground" : "text-white"} />
           <Button
             className="font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/30"
             onClick={scrollToPortalSection}
@@ -544,6 +542,9 @@ function Navbar() {
         </div>
 
         {/* Mobile Toggle */}
+        <div className="md:hidden ml-auto">
+          <LanguageSwitcher className={scrolled ? "text-foreground" : "text-white"} />
+        </div>
         <button className={cn("md:hidden p-2 transition-colors", scrolled ? "text-foreground" : "text-white")} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
           {mobileMenuOpen ? <X /> : <Menu />}
         </button>

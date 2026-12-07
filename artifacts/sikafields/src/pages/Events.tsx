@@ -7,6 +7,9 @@ import {
 } from "lucide-react";
 import { type Article, type EventDetails } from "@/data/articles";
 import { useAllArticles } from "@/hooks/useArticles";
+import { getLanguage } from "@/lib/language";
+
+const dateLocale = () => getLanguage() === "fr" ? "fr-FR" : "en-GB";
 
 type EventArticle = Article & { event: EventDetails };
 
@@ -16,19 +19,19 @@ function parseEventDate(d: string): Date | null {
 }
 
 function formatDay(d: Date): string {
-  return d.toLocaleDateString("en-GB", { day: "numeric" });
+  return d.toLocaleDateString(dateLocale(), { day: "numeric" });
 }
 
 function formatWeekday(d: Date): string {
-  return d.toLocaleDateString("en-GB", { weekday: "short" });
+  return d.toLocaleDateString(dateLocale(), { weekday: "short" });
 }
 
 function formatMonthYear(d: Date): string {
-  return d.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  return d.toLocaleDateString(dateLocale(), { month: "long", year: "numeric" });
 }
 
 function formatTimeRange(start: Date, end?: Date | null): string {
-  const t = (x: Date) => x.toLocaleTimeString("en-GB", {
+  const t = (x: Date) => x.toLocaleTimeString(dateLocale(), {
     hour: "2-digit", minute: "2-digit",
   });
   if (!end) return t(start);
@@ -36,7 +39,7 @@ function formatTimeRange(start: Date, end?: Date | null): string {
   const sameDay = start.toDateString() === end.toDateString();
   if (sameDay) return `${t(start)} – ${t(end)}`;
   // Multi-day: show full end date
-  return `${t(start)} → ${end.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+  return `${t(start)} → ${end.toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}`;
 }
 
 function recurrenceLabel(r?: EventDetails["recurrence"]): string | null {
@@ -77,7 +80,7 @@ function EventCard({ article, index }: { article: EventArticle; index: number })
           {formatDay(start)}
         </span>
         <span className="text-[10px] font-semibold uppercase tracking-widest opacity-70 mt-0.5">
-          {start.toLocaleDateString("en-GB", { month: "short" })}
+          {start.toLocaleDateString(dateLocale(), { month: "short" })}
         </span>
       </div>
 
@@ -136,7 +139,7 @@ function EventCard({ article, index }: { article: EventArticle; index: number })
             <span className="inline-flex items-center gap-1.5 text-muted-foreground">
               <Repeat className="w-3.5 h-3.5" />
               {recur}
-              {recurEnd ? ` until ${recurEnd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}
+              {recurEnd ? ` ${getLanguage() === "fr" ? "jusqu’au" : "until"} ${recurEnd.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })}` : ""}
             </span>
           )}
         </div>
@@ -173,7 +176,7 @@ function PastEventRow({ article }: { article: EventArticle }) {
       className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-muted/60 transition-colors border border-transparent hover:border-border"
     >
       <span className="shrink-0 w-20 text-xs font-semibold text-muted-foreground tabular-nums">
-        {start.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+        {start.toLocaleDateString(dateLocale(), { day: "2-digit", month: "short", year: "numeric" })}
       </span>
       <span className="flex-1 min-w-0 text-sm font-medium text-foreground truncate">
         {article.title}
@@ -330,7 +333,7 @@ export default function EventsPage() {
               <div className="space-y-1.5 text-sm text-white/80">
                 <p className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-white/50" />
-                  {nextDate.toLocaleDateString("en-GB", {
+                  {nextDate.toLocaleDateString(dateLocale(), {
                     weekday: "long",
                     day: "numeric",
                     month: "long",

@@ -26,7 +26,7 @@ const localApiProxy =
 export default defineConfig({
   base: basePath,
   plugins: [
-    react(),
+    react({ jsxImportSource: "@/lib/localized" }),
     tailwindcss(),
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== "production" &&
