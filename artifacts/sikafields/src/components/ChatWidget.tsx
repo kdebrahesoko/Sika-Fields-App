@@ -270,20 +270,20 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 340, damping: 28 }}
-            className={`fixed z-50 flex flex-col overflow-hidden border border-green-100 bg-white
+            className={`fixed z-50 flex flex-col overflow-hidden border border-orange-100 bg-white
               inset-x-0 bottom-0 rounded-t-2xl h-[90dvh]
               sm:inset-x-auto sm:left-4 sm:w-[370px] sm:h-[560px] sm:rounded-2xl sm:max-h-[calc(100dvh-7rem)]
               ${panelBottomClass}`}
             style={{ boxShadow: "0 8px 40px rgba(0,0,0,0.18)" }}
           >
-            <div className="flex items-center justify-between px-4 py-3 bg-[hsl(145,62%,33%)] text-white shrink-0">
+            <div className="flex items-center justify-between px-4 py-3 bg-[hsl(24,94%,52%)] text-white shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
                   <Leaf className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <p className="font-semibold text-sm leading-tight">Ask Sika</p>
-                  <p className="text-[11px] text-green-100 leading-tight">
+                  <p className="text-[11px] text-orange-100 leading-tight">
                     AI Assistant · SikaFields
                   </p>
                 </div>
@@ -309,7 +309,7 @@ export default function ChatWidget() {
             <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-gray-50">
               {messages.length === 0 && (
                 <div className="flex flex-col items-center pt-6 pb-2 gap-4">
-                  <div className="w-14 h-14 rounded-full bg-[hsl(145,62%,33%)] flex items-center justify-center shadow-lg">
+                  <div className="w-14 h-14 rounded-full bg-[hsl(24,94%,52%)] flex items-center justify-center shadow-lg">
                     <Leaf className="w-7 h-7 text-white" />
                   </div>
                   <div className="text-center">
@@ -327,7 +327,7 @@ export default function ChatWidget() {
                         key={prompt}
                         onClick={() => sendMessage(translate(prompt, language))}
                         disabled={loadingHistory || streaming}
-                        className="text-left text-xs px-3 py-2.5 rounded-xl border border-green-200 bg-white text-green-800 hover:bg-green-50 hover:border-green-400 transition-colors font-medium shadow-sm"
+                        className="text-left text-xs px-3 py-2.5 rounded-xl border border-orange-200 bg-white text-orange-800 hover:bg-orange-50 hover:border-orange-400 transition-colors font-medium shadow-sm"
                       >
                         {prompt}
                       </button>
@@ -344,7 +344,7 @@ export default function ChatWidget() {
                   className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {msg.role === "assistant" && (
-                    <div className="w-7 h-7 rounded-full bg-[hsl(145,62%,33%)] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                    <div className="w-7 h-7 rounded-full bg-[hsl(24,94%,52%)] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                       <Leaf className="w-3.5 h-3.5 text-white" />
                     </div>
                   )}
@@ -353,7 +353,7 @@ export default function ChatWidget() {
                       translate="no"
                       className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         msg.role === "user"
-                          ? "bg-[hsl(145,62%,33%)] text-white rounded-br-sm"
+                          ? "bg-[hsl(24,94%,52%)] text-white rounded-br-sm"
                           : "bg-white text-gray-800 border border-gray-100 shadow-sm rounded-bl-sm"
                       }`}
                     >
@@ -363,7 +363,7 @@ export default function ChatWidget() {
                       )}
                     </div>
                     {msg.error && !streaming && (
-                      <button type="button" onClick={() => sendMessage(lastPrompt.current)} className="text-left text-xs font-semibold text-emerald-700 underline">
+                      <button type="button" onClick={() => sendMessage(lastPrompt.current)} className="text-left text-xs font-semibold text-orange-700 underline">
                         Try again
                       </button>
                     )}
@@ -381,7 +381,7 @@ export default function ChatWidget() {
             </div>
 
             <div className="px-3 py-3 bg-white border-t border-gray-100 shrink-0">
-              <div className="flex items-end gap-2 bg-gray-50 rounded-xl border border-gray-200 px-3 py-2 focus-within:border-green-400 focus-within:ring-1 focus-within:ring-green-200 transition-all">
+              <div className="flex items-end gap-2 bg-gray-50 rounded-xl border border-gray-200 px-3 py-2 focus-within:border-orange-400 focus-within:ring-1 focus-within:ring-orange-200 transition-all">
                 <textarea
                   ref={textareaRef}
                   value={input}
@@ -398,7 +398,7 @@ export default function ChatWidget() {
                   onClick={() => sendMessage(input)}
                   disabled={!input.trim() || streaming || loadingHistory}
                   aria-label={translate("Send message")}
-                  className="w-8 h-8 rounded-lg bg-[hsl(145,62%,33%)] text-white flex items-center justify-center shrink-0 disabled:opacity-40 hover:bg-[hsl(145,62%,27%)] transition-colors"
+                  className="w-8 h-8 rounded-lg bg-[hsl(24,94%,52%)] text-white flex items-center justify-center shrink-0 disabled:opacity-40 hover:bg-[hsl(24,94%,47%)] transition-colors"
                 >
                   <Send className="w-3.5 h-3.5" />
                 </button>
@@ -413,10 +413,10 @@ export default function ChatWidget() {
 
       <motion.button
         onClick={() => setOpen((v) => !v)}
-        className={`fixed left-4 z-50 w-14 h-14 rounded-full bg-[hsl(145,62%,33%)] text-white shadow-xl flex items-center justify-center hover:bg-[hsl(145,62%,27%)] transition-colors ${buttonBottomClass}`}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.94 }}
-        style={{ boxShadow: "0 4px 20px rgba(40,120,60,0.40)" }}
+        className={`fixed left-4 z-50 h-14 rounded-full bg-[hsl(24,94%,52%)] text-white shadow-xl flex items-center justify-center gap-2 hover:bg-[hsl(24,94%,47%)] transition-colors ${open ? "w-14" : "px-4"} ${buttonBottomClass}`}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        style={{ boxShadow: "0 4px 20px rgba(234,88,12,0.45)" }}
         aria-label={open ? translate("Close chat") : translate("Open Sika AI chat")}
         title={open ? translate("Close chat") : translate("Ask Sika")}
       >
@@ -434,12 +434,16 @@ export default function ChatWidget() {
           ) : (
             <motion.span
               key="chat"
-              initial={{ rotate: 90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: -90, opacity: 0 }}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.15 }}
+              className="flex items-center gap-2"
             >
-              <MessageCircle className="w-6 h-6" />
+              <MessageCircle className="w-5 h-5 shrink-0" />
+              <span className="text-sm font-semibold tracking-tight whitespace-nowrap">
+                {translate("Ask Sika", language)}
+              </span>
             </motion.span>
           )}
         </AnimatePresence>

@@ -4,8 +4,8 @@ import { X, Send, ExternalLink } from "lucide-react";
 import { useLocation } from "wouter";
 import { translate, useLanguage } from "@/lib/language";
 
-const DEFAULT_WHATSAPP_NUMBER = "233302211611";
-const DISPLAY_WHATSAPP_NUMBER = "+233 302 211 611";
+const DEFAULT_WHATSAPP_NUMBER = "233552783253";
+const DISPLAY_WHATSAPP_NUMBER = "+233 55 278 3253";
 
 const QUICK_TOPICS = [
   "Hello SikaFields, I'd like to enroll my farm.",
@@ -15,7 +15,7 @@ const QUICK_TOPICS = [
 
 function getWhatsAppNumber(): string {
   const configured = (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined) ?? "";
-  const digits = configured.replace(/\D/g, "");
+  const digits = configured.replace(/\D/g, "").replace(/^00/, "");
   return digits || DEFAULT_WHATSAPP_NUMBER;
 }
 
