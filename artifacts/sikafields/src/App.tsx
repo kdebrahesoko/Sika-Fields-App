@@ -23,6 +23,7 @@ import { SignInPage, SignUpPage } from "@/pages/SignIn";
 import { RequireAdmin } from "@/lib/auth";
 import NotFound from "@/pages/not-found";
 import ChatWidget from "@/components/ChatWidget";
+import WhatsAppWidget from "@/components/WhatsAppWidget";
 import { useLanguage } from "@/lib/language";
 import { PageLanguageSwitcher } from "@/components/LanguageSwitcher";
 
@@ -173,6 +174,7 @@ function ClerkRoutes() {
       <Router key={language} />
       <PageLanguageSwitcher />
       <ChatWidget />
+      <WhatsAppWidget />
     </ClerkProvider>
   );
 }

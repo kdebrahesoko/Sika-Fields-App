@@ -2237,5 +2237,19 @@
   "$100B+": "100 Md$+",
   "1.2M": "1,2 M",
   "2.5M+": "2,5 M+",
-  "500K+": "500 k+"
+  "500K+": "500 k+",
+  "Close chat": "Fermer le chat",
+  "Open Sika AI chat": "Ouvrir le chat IA Sika",
+  "Chat on WhatsApp Business": "Discuter sur WhatsApp Business",
+  "Close WhatsApp chat": "Fermer le chat WhatsApp",
+  "Chat with us on WhatsApp Business": "Discutez avec nous sur WhatsApp Business",
+  "Hi! Chat directly with our team on WhatsApp Business about farmer enrollment, carbon credits, or partnerships.": "Bonjour ! Discutez directement avec notre équipe sur WhatsApp Business au sujet de l’inscription des agriculteurs, des crédits carbone ou des partenariats.",
+  "Hello SikaFields, I'd like to enroll my farm.": "Bonjour SikaFields, je souhaite inscrire mon exploitation.",
+  "Hello SikaFields, I'm interested in carbon credits.": "Bonjour SikaFields, je m’intéresse aux crédits carbone.",
+  "Hello SikaFields, I have a general enquiry.": "Bonjour SikaFields, j’ai une demande générale.",
+  "Hello SikaFields, I'd like to learn more.": "Bonjour SikaFields, j’aimerais en savoir plus.",
+  "Write a message…": "Écrivez un message…",
+  "WhatsApp message": "Message WhatsApp",
+  "Start WhatsApp chat": "Démarrer le chat WhatsApp",
+  "Open in WhatsApp Business": "Ouvrir dans WhatsApp Business"
 }

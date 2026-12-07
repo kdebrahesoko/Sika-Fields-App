@@ -272,7 +272,7 @@ export default function ChatWidget() {
             transition={{ type: "spring", stiffness: 340, damping: 28 }}
             className={`fixed z-50 flex flex-col overflow-hidden border border-green-100 bg-white
               inset-x-0 bottom-0 rounded-t-2xl h-[90dvh]
-              sm:inset-x-auto sm:right-4 sm:w-[370px] sm:h-[560px] sm:rounded-2xl sm:max-h-[calc(100dvh-7rem)]
+              sm:inset-x-auto sm:left-4 sm:w-[370px] sm:h-[560px] sm:rounded-2xl sm:max-h-[calc(100dvh-7rem)]
               ${panelBottomClass}`}
             style={{ boxShadow: "0 8px 40px rgba(0,0,0,0.18)" }}
           >
@@ -413,11 +413,12 @@ export default function ChatWidget() {
 
       <motion.button
         onClick={() => setOpen((v) => !v)}
-        className={`fixed right-4 z-50 w-14 h-14 rounded-full bg-[hsl(145,62%,33%)] text-white shadow-xl flex items-center justify-center hover:bg-[hsl(145,62%,27%)] transition-colors ${buttonBottomClass}`}
+        className={`fixed left-4 z-50 w-14 h-14 rounded-full bg-[hsl(145,62%,33%)] text-white shadow-xl flex items-center justify-center hover:bg-[hsl(145,62%,27%)] transition-colors ${buttonBottomClass}`}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
         style={{ boxShadow: "0 4px 20px rgba(40,120,60,0.40)" }}
-        aria-label={open ? "Close chat" : "Open Sika AI chat"}
+        aria-label={open ? translate("Close chat") : translate("Open Sika AI chat")}
+        title={open ? translate("Close chat") : translate("Ask Sika")}
       >
         <AnimatePresence mode="wait" initial={false}>
           {open ? (
