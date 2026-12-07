@@ -186,7 +186,7 @@ pipeline {
 
         stage("Update Dev GitOps Manifest") {
             when {
-                anyOf { branch 'develop'; branch 'Sprint*'; branch 'Hotfix*'; branch 'sprint*'; branch 'feature/*'; branch 'cicd-feature/*' }
+                anyOf { branch 'develop'; branch 'Sprint*'; branch 'Hotfix*'; branch 'sprint*'; branch 'feature/*'; branch 'cicd-feature/*'; branch 'main'; branch 'master' }
             }
             steps {
                 withCredentials([usernamePassword(credentialsId: 'github-cred', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
