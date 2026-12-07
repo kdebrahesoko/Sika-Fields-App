@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "sanity dev --port $PORT --host 0.0.0.0",
+    "dev": "node ../../scripts/dev-cms.mjs",
     "build": "sanity build",
     "deploy": "sanity deploy",
     "deploy-graphql": "sanity graphql deploy"
@@ -14,6 +14,6 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "sanity": "^3.74.0",
-    "styled-components": "^6.1.14"
+    "styled-components": "^6.1.15"
   }
 }

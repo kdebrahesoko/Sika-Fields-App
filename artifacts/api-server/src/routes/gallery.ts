@@ -1,4 +1,7 @@
 import { Router } from "express";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import path from "node:path";
 import {
   GetGalleryImageParams,
   ListGalleryImagesQueryParams,
@@ -35,6 +38,50 @@ router.get("/gallery-images/:id/:variant", async (req, res) => {
     res.status(404).json({ error: "Gallery photo not found." });
     return;
   }
+
+  if (process.env.GALLERY_STORAGE_MODE === "local") {
+    const configuredDir = process.env.GALLERY_LOCAL_DIR;
+    if (!configuredDir) {
+      res.status(503).json({ error: "Local gallery directory is not configured." });
+      return;
+    }
+
+    const galleryDir = path.resolve(configuredDir);
+    const localImage = path.resolve(galleryDir, `${photo._id}-${params.data.variant}.webp`);
+    if (!localImage.startsWith(`${galleryDir}${path.sep}`)) {
+      res.status(400).json({ error: "Invalid local gallery path." });
+      return;
+    }
+
+    try {
+      const metadata = await stat(localImage);
+      if (!metadata.isFile()) {
+        res.status(404).json({ error: "Local gallery photo not found." });
+        return;
+      }
+      res.setHeader("Content-Type", "image/webp");
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Length", String(metadata.size));
+      createReadStream(localImage)
+        .on("error", () => {
+          if (!res.headersSent) {
+            res.removeHeader("Content-Length");
+            res.removeHeader("Cache-Control");
+            res.status(502).json({ error: "Local photo could not be read." });
+          } else res.destroy();
+        })
+        .pipe(res);
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+        res.status(404).json({ error: "Local gallery photo not found. Run the local gallery download step." });
+      } else {
+        res.status(500).json({ error: "Local gallery photo could not be read." });
+      }
+    }
+    return;
+  }
+
   const object = galleryStorage.bucket(GALLERY_BUCKET_ID)
     .file(`public/sikafields-gallery/${photo._id}-${params.data.variant}.webp`);
   try {
