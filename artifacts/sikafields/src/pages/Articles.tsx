@@ -107,6 +107,8 @@ function ArticleCard({ article, index }: { article: Article; index: number }) {
           <img
             src={article.coverImage}
             alt={article.title}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover"
           />
         )}
@@ -199,6 +201,8 @@ function FeaturedCard({ article }: { article: Article }) {
             <img
               src={article.coverImage}
               alt={article.title}
+              fetchPriority="high"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-40"
             />
           )}
@@ -292,7 +296,7 @@ export default function ArticlesPage() {
             <ArrowLeft className="w-4 h-4 shrink-0" />
             <span className="truncate"><span className="sm:hidden">Back</span><span className="hidden sm:inline">Back to SikaFields</span></span>
           </Link>
-          <img src={`${import.meta.env.BASE_URL}sikafields-logo-dark.png`} alt="SikaFields" width={2048} height={547} className="h-7 sm:h-8 object-contain shrink-0" />
+          <img src={`${import.meta.env.BASE_URL}sikafields-logo-dark.webp`} alt="SikaFields" width={800} height={214} className="h-7 sm:h-8 object-contain shrink-0" />
           <Link
             href="/admin/posts"
             className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors sm:w-36 justify-end shrink-0"

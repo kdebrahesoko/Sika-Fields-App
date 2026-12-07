@@ -81,6 +81,8 @@ function EventCard({ ev, index }: { ev: SikaEvent; index: number }) {
           <img
             src={ev.coverImage}
             alt={ev.coverAlt ?? ev.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (

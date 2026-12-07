@@ -144,8 +144,8 @@ React 19 + Vite landing page for SikaFields — a climate-tech carbon credit pla
 - `src/pages/Articles.tsx` — articles list
 - `src/pages/ArticleDetail.tsx` — article detail
 - `src/data/articles.ts` — all article/news content
-- `public/leadership-team.png` — sprite sheet for executive photos
-- `public/advisory-board.png` — sprite sheet for advisor photos
+- `public/leadership-team.webp` — sprite sheet for executive photos
+- `public/advisory-board.webp` — sprite sheet for advisor photos
 - `public/dr-kwame.jpeg` — standalone CTO photo
 - `public/about-farming.jpg` — farming photo for About section
 

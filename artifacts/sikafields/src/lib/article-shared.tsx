@@ -112,7 +112,7 @@ export function AuthorAvatar({
     );
   }
   if (author.imgFile) {
-    const ext = author.imgFile === "dr-kwame" ? "jpeg" : "png";
+    const ext = author.imgFile === "dr-kwame" ? "jpeg" : "webp";
     return (
       <div
         className={`${wh} ${rounded} shrink-0`}

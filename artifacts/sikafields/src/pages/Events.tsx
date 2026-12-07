@@ -271,10 +271,10 @@ export default function EventsPage() {
             </span>
           </Link>
           <img
-            src={`${import.meta.env.BASE_URL}sikafields-logo-dark.png`}
+            src={`${import.meta.env.BASE_URL}sikafields-logo-dark.webp`}
             alt="SikaFields"
-            width={2048}
-            height={547}
+            width={800}
+            height={214}
             className="h-7 sm:h-8 object-contain shrink-0"
           />
           <Link

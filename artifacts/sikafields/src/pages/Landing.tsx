@@ -51,7 +51,7 @@ const FARMER_STORIES = [
     gradient: "from-emerald-600 to-teal-700",
     bg: "bg-emerald-50",
     tag: "Soil Carbon",
-    image: "/farmer-amara.png",
+    image: "/farmer-amara.webp",
   },
   {
     id: 2,
@@ -69,7 +69,7 @@ const FARMER_STORIES = [
     gradient: "from-amber-500 to-orange-600",
     bg: "bg-amber-50",
     tag: "Agroforestry",
-    image: "/farmer-priya.png",
+    image: "/farmer-priya.webp",
   },
   {
     id: 3,
@@ -87,7 +87,7 @@ const FARMER_STORIES = [
     gradient: "from-teal-600 to-cyan-700",
     bg: "bg-teal-50",
     tag: "Co-op Leader",
-    image: "/farmer-kofi.png",
+    image: "/farmer-kofi.webp",
   },
   {
     id: 4,
@@ -105,7 +105,7 @@ const FARMER_STORIES = [
     gradient: "from-violet-600 to-purple-700",
     bg: "bg-violet-50",
     tag: "REDD+ Project",
-    image: "/farmer-aisha.png",
+    image: "",
   },
   {
     id: 5,
@@ -123,7 +123,7 @@ const FARMER_STORIES = [
     gradient: "from-rose-500 to-pink-600",
     bg: "bg-rose-50",
     tag: "Forest Carbon",
-    image: "/farmer-grace.png",
+    image: "",
   },
   {
     id: 6,
@@ -141,7 +141,7 @@ const FARMER_STORIES = [
     gradient: "from-sky-600 to-blue-700",
     bg: "bg-sky-50",
     tag: "Dryland Carbon",
-    image: "/farmer-ravi.png",
+    image: "",
   },
 ];
 
@@ -359,10 +359,10 @@ function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         <a href="/" className="flex items-center">
           <img
-            src={`${import.meta.env.BASE_URL}sikafields-logo-${scrolled ? "dark" : "light"}.png`}
+            src={`${import.meta.env.BASE_URL}sikafields-logo-${scrolled ? "dark" : "light"}.webp`}
             alt="SikaFields"
-            width={2048}
-            height={547}
+            width={800}
+            height={214}
             className="h-10 w-auto object-contain"
           />
         </a>
@@ -863,6 +863,8 @@ function AboutSection() {
                 alt="SikaFields team gathered outdoors beside a building and palm trees"
                 width={1024}
                 height={768}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
             </div>
@@ -1413,7 +1415,7 @@ function LeadershipSection() {
       role: "Chief Executive Officer",
       initials: "DA",
       color: "from-primary to-accent",
-      bgImage: "/leadership-team.png",
+      bgImage: "/leadership-team.webp",
       bgSize: "320% 265%",
       bgPos: "0% 6%",
       credential: "PhD Environmental Science",
@@ -1428,7 +1430,7 @@ function LeadershipSection() {
       role: "Chief Finance Officer",
       initials: "WO",
       color: "from-accent to-teal-600",
-      bgImage: "/leadership-team.png",
+      bgImage: "/leadership-team.webp",
       bgSize: "320% 265%",
       bgPos: "50% 6%",
       credential: "ACCA Certified",
@@ -1443,7 +1445,7 @@ function LeadershipSection() {
       role: "Chief Product & Research Officer",
       initials: "VV",
       color: "from-secondary to-amber-600",
-      bgImage: "/leadership-team.png",
+      bgImage: "/leadership-team.webp",
       bgSize: "320% 265%",
       bgPos: "100% 6%",
       credential: "MSc Environmental Economics",
@@ -1458,7 +1460,7 @@ function LeadershipSection() {
       role: "Chief Talent and Administrative Officer",
       initials: "CO",
       color: "from-primary to-emerald-800",
-      bgImage: "/leadership-team.png",
+      bgImage: "/leadership-team.webp",
       bgSize: "320% 265%",
       bgPos: "0% 82%",
       credential: "HR Leadership",
@@ -1473,7 +1475,7 @@ function LeadershipSection() {
       role: "Chief Strategy & Sustainability Officer",
       initials: "VP",
       color: "from-teal-700 to-primary",
-      bgImage: "/leadership-team.png",
+      bgImage: "/leadership-team.webp",
       bgSize: "320% 265%",
       bgPos: "47% 82%",
       credential: "ESG Strategy Expert",
@@ -1502,7 +1504,7 @@ function LeadershipSection() {
       role: "Strategic Partnerships & Capital",
       initials: "HM",
       color: "from-amber-600 to-orange-800",
-      bgImage: "/hope-jr-mbakadi.png",
+      bgImage: "/hope-jr-mbakadi.webp",
       bgSize: "cover",
       bgPos: "center 12%",
       credential: "Capital & Partnerships",
@@ -1679,7 +1681,7 @@ function LeadershipSection() {
                       <div
                         className="w-16 h-16 rounded-xl shrink-0"
                         style={{
-                          backgroundImage: "url('/advisory-board.png')",
+                          backgroundImage: "url('/advisory-board.webp')",
                           backgroundSize: a.bgSize,
                           backgroundPosition: a.bgPos,
                           backgroundRepeat: "no-repeat",
@@ -1809,7 +1811,7 @@ function LeadershipSection() {
                       <div
                         className="w-9 h-9 rounded-xl shrink-0"
                         style={{
-                          backgroundImage: `url('/${m.img === "advisory" ? "advisory-board" : "leadership-team"}.png')`,
+                          backgroundImage: `url('/${m.img === "advisory" ? "advisory-board" : "leadership-team"}.webp')`,
                           backgroundSize: m.bgSize,
                           backgroundPosition: m.bgPos,
                           backgroundRepeat: "no-repeat",
@@ -1890,7 +1892,7 @@ function TrustWallSection() {
                     <div
                       className="w-6 h-6 rounded-full shrink-0"
                       style={{
-                        backgroundImage: `url('/${owner.img === "advisory" ? "advisory-board" : "leadership-team"}.png')`,
+                        backgroundImage: `url('/${owner.img === "advisory" ? "advisory-board" : "leadership-team"}.webp')`,
                         backgroundSize: owner.bgSize,
                         backgroundPosition: owner.bgPos,
                         backgroundRepeat: "no-repeat",
@@ -1953,7 +1955,7 @@ function FieldDispatchesSection() {
                 <div
                   className="w-11 h-11 rounded-xl shrink-0 mt-0.5"
                   style={{
-                    backgroundImage: "url('/leadership-team.png')",
+                    backgroundImage: "url('/leadership-team.webp')",
                     backgroundSize: d.bgSize,
                     backgroundPosition: d.bgPos,
                     backgroundRepeat: "no-repeat",
@@ -2176,6 +2178,8 @@ function HowItWorks() {
                     <img
                       src="/mobile-app.jpeg"
                       alt="SikaFields mobile app"
+                      loading="lazy"
+                      decoding="async"
                       className="rounded-[2rem] w-full object-cover"
                     />
                   </div>
@@ -2188,7 +2192,7 @@ function HowItWorks() {
               <div className="grid sm:grid-cols-2 gap-5">
                 {/* Mobile/tablet app screenshot banner */}
                 <div className="sm:col-span-2 lg:hidden flex items-center gap-4 bg-background rounded-2xl border border-border p-4 shadow-sm mb-1">
-                  <img src="/mobile-app.jpeg" alt="SikaFields mobile app" className="w-16 h-28 object-cover rounded-xl shadow-md shrink-0" />
+                  <img src="/mobile-app.jpeg" alt="SikaFields mobile app" loading="lazy" decoding="async" className="w-16 h-28 object-cover rounded-xl shadow-md shrink-0" />
                   <div>
                     <p className="font-bold text-foreground text-sm mb-1">SikaFields App</p>
                     <p className="text-xs text-muted-foreground leading-relaxed">Log farm activities, track carbon points, and receive payments — all from your phone. Works offline in low-connectivity areas.</p>
@@ -2343,7 +2347,7 @@ function ImpactMapSection() {
 
 function StoryCard({ story, index }: { story: typeof FARMER_STORIES[0]; index: number }) {
   const [flipped, setFlipped] = useState(false);
-  const hasPhoto = ["/farmer-amara.png", "/farmer-priya.png", "/farmer-kofi.png"].includes(story.image);
+  const hasPhoto = ["/farmer-amara.webp", "/farmer-priya.webp", "/farmer-kofi.webp"].includes(story.image);
 
   return (
     <motion.div
@@ -2365,7 +2369,7 @@ function StoryCard({ story, index }: { story: typeof FARMER_STORIES[0]; index: n
           {/* Image / Avatar header */}
           <div className={cn("relative h-48 bg-gradient-to-br shrink-0", story.gradient)}>
             {hasPhoto ? (
-              <img src={story.image} alt={story.name} className="w-full h-full object-cover object-top" />
+              <img src={story.image} alt={story.name} loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
                 <span className="text-6xl font-display font-black text-white/20 select-none">{story.initials}</span>
@@ -2504,7 +2508,7 @@ function FarmerStories() {
           style={{ minHeight: 420 }}
         >
           {/* Background image */}
-          <img src="/hero-farmers.jpg" alt="Farmers in the field" className="absolute inset-0 w-full h-full object-cover object-center" />
+          <img src="/hero-farmers.jpg" alt="Farmers in the field" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
@@ -2981,7 +2985,7 @@ function Footer() {
 
           {/* Brand + social */}
           <div className="col-span-2 lg:col-span-2">
-            <img src={`${import.meta.env.BASE_URL}sikafields-logo-light.png`} alt="SikaFields" width={2048} height={547} className="h-10 w-auto mb-5" />
+            <img src={`${import.meta.env.BASE_URL}sikafields-logo-light.webp`} alt="SikaFields" width={800} height={214} className="h-10 w-auto mb-5" />
             <p className="text-white/40 text-sm max-w-xs mb-7 leading-relaxed">
               Empowering smallholder farmers to participate in global carbon markets. Science-backed, community-powered.
             </p>

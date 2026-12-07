@@ -40,10 +40,10 @@ function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link href="/" className={cn("flex items-center gap-2 rounded-md", focusRing)} data-testid="link-logo">
           <img
-            src={`${base}sikafields-logo-dark.png`}
+            src={`${base}sikafields-logo-dark.webp`}
             alt="SikaFields"
-            width={2048}
-            height={547}
+            width={800}
+            height={214}
             className="h-8 w-auto object-contain"
           />
         </Link>
