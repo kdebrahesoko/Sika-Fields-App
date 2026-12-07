@@ -70,6 +70,14 @@ Ports can be changed in `.env.local` with `WEB_PORT`, `API_PORT`, and `CMS_PORT`
 - Ask Sika and AI-assisted authoring use the configured OpenAI-compatible endpoint.
 - Website routes and static pages run locally through Vite.
 
+## Docker deployments outside Replit
+
+The Docker images download the 184 optimized gallery variants at build time from the public Replit-hosted gallery and serve them from the container. This avoids depending on Replit's storage sidecar on external hosts. The download source defaults to `https://sika-fields-impact.replit.app`; override it with `--build-arg GALLERY_SOURCE_ORIGIN=https://your-gallery-host` if needed. The bundle adds about 56 MB to the image.
+
+Builds require network access to that source and fail if an image cannot be downloaded. Behind a network proxy with a private certificate authority, use BuildKit's `--secret id=gallery_ca,src=/path/to/trusted-ca.pem` to supply its trusted CA bundle without disabling TLS verification or embedding that bundle in the image.
+
+The images set `GALLERY_STORAGE_MODE=local` and `GALLERY_LOCAL_DIR=/app/generated-artifacts/gallery-local`. Preserve these settings in your deployment environment. On Replit, leave the existing App Storage mode unchanged.
+
 Without the relevant credentials, the runner stops before launching and names the missing environment-variable keys without printing values. Never use a production database URL with the local schema command.
 
 ## Checks

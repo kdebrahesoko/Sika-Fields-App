@@ -95,7 +95,7 @@ export default function ContactPage() {
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/60 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <img src="/sikafields-logo-new.png" alt="SikaFields" className="h-7 sm:h-9 w-auto" />
+            <img src={`${import.meta.env.BASE_URL}sikafields-logo-dark.webp`} alt="SikaFields" width={800} height={214} className="h-7 sm:h-9 w-auto object-contain" />
           </Link>
           <Link href="/" className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-muted-foreground hover:text-primary transition-colors shrink-0">
             <ArrowLeft className="w-4 h-4" />

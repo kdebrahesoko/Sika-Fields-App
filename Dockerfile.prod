@@ -4,14 +4,19 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 RUN apk add --no-cache python3 make g++ && \
-    corepack enable && corepack prepare pnpm@9 --activate
+    corepack enable && corepack prepare pnpm@10.26.1 --activate
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json tsconfig.json ./
 COPY lib/ ./lib/
 COPY artifacts/ ./artifacts/
 COPY scripts/ ./scripts/
 
-RUN pnpm install --no-frozen-lockfile
+RUN pnpm install --frozen-lockfile
+
+ARG GALLERY_SOURCE_ORIGIN=https://sika-fields-impact.replit.app
+RUN --mount=type=secret,id=gallery_ca \
+    if [ -f /run/secrets/gallery_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/gallery_ca; fi; \
+    node scripts/download-gallery.mjs "$GALLERY_SOURCE_ORIGIN"
 
 ENV NODE_ENV=production
 ENV PORT=3000
@@ -27,17 +32,21 @@ FROM node:22-alpine AS production
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@9 --activate
+RUN corepack enable && corepack prepare pnpm@10.26.1 --activate
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json tsconfig.json ./
 COPY --from=builder /app/lib ./lib
 COPY --from=builder /app/artifacts/api-server/package.json ./artifacts/api-server/package.json
 COPY --from=builder /app/artifacts/api-server/dist ./artifacts/api-server/dist
 COPY --from=builder /app/artifacts/sikafields/dist/public ./public
+COPY --from=builder /app/scripts/preinstall.mjs ./scripts/preinstall.mjs
+COPY --from=builder /app/generated-artifacts/gallery-local ./generated-artifacts/gallery-local
 
 RUN pnpm install --no-frozen-lockfile --filter @workspace/api-server --prod
 
 ENV NODE_ENV=production
+ENV GALLERY_STORAGE_MODE=local
+ENV GALLERY_LOCAL_DIR=/app/generated-artifacts/gallery-local
 ENV PORT=3000
 
 EXPOSE 3000

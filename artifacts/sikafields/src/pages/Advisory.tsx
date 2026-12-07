@@ -198,7 +198,7 @@ function PersonCard({
           <div
             className="w-20 h-20 rounded-2xl shrink-0"
             style={{
-              backgroundImage: `url('/${person.img}${person.img === "dr-kwame" ? ".jpeg" : ".png"}')`,
+              backgroundImage: `url('/${person.img}${person.img === "dr-kwame" ? ".jpeg" : ".webp"}')`,
               backgroundSize: person.bgSize,
               backgroundPosition: person.bgPos,
               backgroundRepeat: "no-repeat",
@@ -282,7 +282,7 @@ export default function AdvisoryPage() {
             <ArrowLeft className="w-4 h-4 shrink-0" />
             <span className="truncate"><span className="sm:hidden">Back</span><span className="hidden sm:inline">Back to SikaFields</span></span>
           </Link>
-          <img src="/sikafields-logo-new.png" alt="SikaFields" className="h-7 sm:h-8 object-contain shrink-0" />
+          <img src={`${import.meta.env.BASE_URL}sikafields-logo-dark.webp`} alt="SikaFields" width={800} height={214} className="h-7 sm:h-8 object-contain shrink-0" />
           <div className="hidden sm:block w-28" />
         </div>
       </div>

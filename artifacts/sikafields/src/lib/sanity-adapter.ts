@@ -1,4 +1,5 @@
 import type { Article, ArticleBlock, EventDetails } from "@/data/articles";
+import { optimizeSanityImageUrl } from "@/lib/sanity";
 
 interface SanityAuthor {
   name: string;
@@ -116,7 +117,7 @@ export function sanityDocToArticle(doc: SanityDocument): Article {
     name: doc.author?.name ?? doc.authorInline?.name ?? "SikaFields Team",
     role: doc.author?.role ?? doc.authorInline?.role ?? "",
     bio: doc.author?.bio,
-    photo: doc.author?.photo,
+    photo: optimizeSanityImageUrl(doc.author?.photo, 160, 76),
   };
 
   const kind: Article["kind"] =
@@ -134,7 +135,7 @@ export function sanityDocToArticle(doc: SanityDocument): Article {
     title: doc.title,
     slug: doc.slug,
     excerpt: doc.excerpt ?? "",
-    coverImage: doc.coverImage,
+    coverImage: optimizeSanityImageUrl(doc.coverImage),
     coverColor: doc.coverColor ?? "#16a34a",
     author,
     publishedAt: publishedDate,

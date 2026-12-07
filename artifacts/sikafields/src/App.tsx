@@ -48,7 +48,7 @@ const clerkAppearance = {
   options: {
     logoPlacement: "inside" as const,
     logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    logoImageUrl: `${window.location.origin}${basePath}/sikafields-logo-dark.webp`,
   },
   variables: {
     colorPrimary: "hsl(145, 62%, 33%)",

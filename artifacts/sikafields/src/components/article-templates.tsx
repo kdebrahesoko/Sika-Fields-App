@@ -171,6 +171,8 @@ function RelatedCard({ article }: { article: Article }) {
           <img
             src={article.coverImage}
             alt={article.title}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover opacity-60"
           />
         )}
@@ -256,8 +258,10 @@ export function TopBar({ article }: { article: Article }) {
           <span className="sm:hidden">Back</span>
         </Link>
         <img
-          src="/sikafields-logo-new.png"
+          src={`${import.meta.env.BASE_URL}sikafields-logo-dark.webp`}
           alt="SikaFields"
+          width={800}
+          height={214}
           className="h-7 object-contain"
         />
         <div className="flex items-center gap-2">

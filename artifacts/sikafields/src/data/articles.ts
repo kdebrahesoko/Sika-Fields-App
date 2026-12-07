@@ -811,7 +811,7 @@ export const ARTICLES: Article[] = [
     title: "The Role of Blockchain in Carbon Credit Transparency",
     excerpt:
       "Trust is the biggest challenge in carbon markets. Blockchain is how you solve it — turning unverifiable claims into immutable, auditable proof.",
-    coverImage: "/hero-carbon.png",
+    coverImage: "/hero-carbon.webp",
     coverColor: "#7c3aed",
     author: {
       name: "Dr. Kwame Ofosu Debrah",
@@ -919,7 +919,7 @@ export const ARTICLES: Article[] = [
     title: "What ESG Buyers Should Look for in Carbon Credits",
     excerpt:
       "High-quality carbon credits are defined by integrity, not volume. Here is how institutional buyers can distinguish meaningful impact from greenwashing.",
-    coverImage: "/hero-invest.png",
+    coverImage: "/hero-invest.webp",
     coverColor: "#0f766e",
     author: {
       name: "Dr. Kwame Ofosu Debrah",
@@ -972,7 +972,7 @@ export const ARTICLES: Article[] = [
     title: "Nature-Based vs Tech-Based Carbon Removal",
     excerpt:
       "The future of carbon removal is not a single solution — it is a balance. But today, nature leads. Here is why, and what it means for the market.",
-    coverImage: "/hero-carbon.png",
+    coverImage: "/hero-carbon.webp",
     coverColor: "#0891b2",
     author: {
       name: "Dr. Kwame Ofosu Debrah",

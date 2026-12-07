@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { optimizeSanityImageUrl } from "@/lib/sanity";
 
 const API_BASE = "/api";
 
@@ -45,7 +46,7 @@ const FALLBACK_EVENTS: SikaEvent[] = [
     slug: "field-day-mrv-kumasi",
     format: "event",
     summary: "Walk a working SikaFields plot with the field team. See satellite-aided MRV, soil sampling, and farmer onboarding live.",
-    coverImage: "/training-presentation.png",
+    coverImage: "/training-presentation.webp",
     startsAt: "2026-05-22T08:30:00Z",
     location: "Kumasi, Ashanti Region",
     host: "SikaFields Field Operations",
@@ -58,7 +59,7 @@ const FALLBACK_EVENTS: SikaEvent[] = [
     slug: "smallholders-soil-carbon-webinar",
     format: "webinar",
     summary: "A 45-minute walkthrough of how SikaFields measures, verifies and pays smallholder farmers for soil carbon sequestration.",
-    coverImage: "/farmer-amara.png",
+    coverImage: "/farmer-amara.webp",
     startsAt: "2026-04-02T15:00:00Z",
     durationMinutes: 45,
     location: "Online",
@@ -73,7 +74,7 @@ const FALLBACK_EVENTS: SikaEvent[] = [
     slug: "buyer-briefing-verra-africa",
     format: "webinar",
     summary: "For corporate buyers and ESG leads — what makes SikaFields' African removal credits high-integrity and how to lock in volume.",
-    coverImage: "/hero-invest.png",
+    coverImage: "/hero-invest.webp",
     startsAt: "2026-03-14T16:00:00Z",
     durationMinutes: 38,
     location: "Online",
@@ -87,7 +88,7 @@ const FALLBACK_EVENTS: SikaEvent[] = [
     slug: "podcast-ep-07-esoko-to-sikafields",
     format: "podcast",
     summary: "Daniel Asare-Kyei on building trust with farmers, why African data infrastructure matters, and the road from agri-data to carbon markets.",
-    coverImage: "/esoko-office-exterior.png",
+    coverImage: "/esoko-office-exterior.webp",
     startsAt: "2026-03-30T06:00:00Z",
     durationMinutes: 41,
     host: "The SikaFields Podcast",
@@ -104,7 +105,7 @@ function docToEvent(doc: Record<string, unknown>): SikaEvent {
     slug: doc.slug as string,
     format: doc.format as EventFormat,
     summary: doc.summary as string | undefined,
-    coverImage: doc.coverImage as string | undefined,
+    coverImage: optimizeSanityImageUrl(doc.coverImage as string | undefined),
     coverAlt: doc.coverAlt as string | undefined,
     startsAt: doc.startsAt as string,
     endsAt: doc.endsAt as string | undefined,

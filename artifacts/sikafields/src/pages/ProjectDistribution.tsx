@@ -39,7 +39,13 @@ function Header() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link href="/" className={cn("flex items-center gap-2 rounded-md", focusRing)} data-testid="link-logo">
-          <img src={`${base}logo.svg`} alt="SikaFields" className="h-8 w-auto" />
+          <img
+            src={`${base}sikafields-logo-dark.webp`}
+            alt="SikaFields"
+            width={800}
+            height={214}
+            className="h-8 w-auto object-contain"
+          />
         </Link>
         <nav className="hidden md:flex items-center gap-1 text-sm font-medium" aria-label="Page">
           {links.map((l) =>
