@@ -854,18 +854,24 @@ function AboutSection() {
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="overflow-hidden rounded-3xl border border-border bg-background shadow-xl"
+            className="group relative overflow-hidden rounded-[2rem] border border-primary/10 bg-background shadow-2xl shadow-primary/10"
           >
+            <div className="relative aspect-[4/3] overflow-hidden bg-muted">
               <img
                 src={`${import.meta.env.BASE_URL}sikafields-team.webp`}
                 alt="SikaFields team gathered outdoors beside a building and palm trees"
                 width={1024}
                 height={768}
-                className="w-full h-auto"
+                className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
-            <div className="px-6 py-5">
-              <p className="font-display font-bold text-foreground">The SikaFields team</p>
-              <p className="mt-1 text-sm text-muted-foreground">Technology, nature and people working toward Africa’s climate resilience.</p>
+            </div>
+            <div className="flex items-start gap-4 border-t border-border/70 px-6 py-5 sm:px-7 sm:py-6">
+              <span aria-hidden="true" className="mt-1.5 h-1.5 w-8 shrink-0 rounded-full bg-accent" />
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">People behind the work</p>
+                <p className="mt-1 font-display text-xl font-bold tracking-tight text-foreground">The SikaFields team</p>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Technology, nature and people working toward Africa’s climate resilience.</p>
+              </div>
             </div>
           </motion.div>
         </div>
