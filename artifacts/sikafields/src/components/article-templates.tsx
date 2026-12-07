@@ -256,8 +256,10 @@ export function TopBar({ article }: { article: Article }) {
           <span className="sm:hidden">Back</span>
         </Link>
         <img
-          src="/sikafields-logo-new.png"
+          src={`${import.meta.env.BASE_URL}sikafields-logo-dark.png`}
           alt="SikaFields"
+          width={2048}
+          height={547}
           className="h-7 object-contain"
         />
         <div className="flex items-center gap-2">

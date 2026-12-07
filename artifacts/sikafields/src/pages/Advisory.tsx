@@ -282,7 +282,7 @@ export default function AdvisoryPage() {
             <ArrowLeft className="w-4 h-4 shrink-0" />
             <span className="truncate"><span className="sm:hidden">Back</span><span className="hidden sm:inline">Back to SikaFields</span></span>
           </Link>
-          <img src="/sikafields-logo-new.png" alt="SikaFields" className="h-7 sm:h-8 object-contain shrink-0" />
+          <img src={`${import.meta.env.BASE_URL}sikafields-logo-dark.png`} alt="SikaFields" width={2048} height={547} className="h-7 sm:h-8 object-contain shrink-0" />
           <div className="hidden sm:block w-28" />
         </div>
       </div>
