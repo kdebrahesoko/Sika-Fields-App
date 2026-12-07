@@ -21,6 +21,13 @@ const REGION_STATUS_TEXT = {
   pipeline: "Pipeline pending",
 } as const;
 
+const REPORTED_IMPACT = [
+  { value: "2.5M+", label: "Trees planted" },
+  { value: "10,000+", label: "Farmers empowered" },
+  { value: "500K+", label: "CO₂ removed (tons)" },
+  { value: "200+", label: "Communities impacted" },
+];
+
 function Header() {
   const [open, setOpen] = useState(false);
   const links = [
@@ -140,6 +147,32 @@ export default function ProjectDistributionPage() {
           <p className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-xs text-muted-foreground">
             Combined mapping figures exclude GSRAM, whose farmer and land-mapping figures have not been provided yet. Bono hosts two programmes, so seven distinct regions are covered. Not all 31 districts have been mapped. These are portfolio development figures, not issued or verified carbon credits.
           </p>
+        </section>
+
+        {/* Company-reported impact, distinct from mapped project-level totals */}
+        <section id="reported-impact" aria-labelledby="reported-impact-heading" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+          <div className="rounded-[2rem] border border-primary/15 bg-primary/[0.035] p-6 sm:p-8 lg:p-10">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Reported cumulative impact</p>
+              <h2 id="reported-impact-heading" className="mt-3 font-display text-2xl font-bold text-foreground sm:text-3xl">
+                SikaFields impact across its work
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Company-reported achievements across the SikaFields portfolio, shown separately from the project mapping figures above.
+              </p>
+            </div>
+            <dl className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+              {REPORTED_IMPACT.map((stat) => (
+                <div key={stat.label} className="rounded-2xl border border-border/80 bg-background/90 p-4 sm:p-5" data-testid={`stat-reported-impact-${stat.label.toLowerCase().replaceAll(" ", "-")}`}>
+                  <dd className="font-display text-2xl font-bold tabular-nums tracking-tight text-primary sm:text-3xl">{stat.value}</dd>
+                  <dt className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">{stat.label}</dt>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+              These are reported cumulative impact figures, not district-level mapping totals. The carbon-removal figure is not a claim of independently verified removals or issued credits.
+            </p>
+          </div>
         </section>
 
         {/* Area ladder */}
