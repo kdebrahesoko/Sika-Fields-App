@@ -35,93 +35,27 @@ const ACTIVE_REGIONS = [
   { name: "Rajasthan, India", coordinates: [74.2179, 27.0238], farmers: "4,000", co2: "180k" },
 ];
 
-type FarmerStory = {
-  id: number;
-  name: string;
-  location: string;
-  flag: string;
-  age?: number;
-  crop: string;
-  farmSize?: string;
-  co2?: string;
-  pullQuote: string;
-  quote: string;
-  earnings?: string;
-  initials: string;
-  gradient: string;
-  bg: string;
-  tag: string;
-  image: string;
-  details?: string;
-  photos?: { src: string; alt: string }[];
-  highlights?: { label: string; value: string }[];
-  closingNote?: string;
+const FEATURED_FARMER_STORY = {
+  name: "Kwame Kissi",
+  location: "Jaman North, Bono Region",
+  flag: "🇬🇭",
+  crop: "Cashew",
+  pullQuote: "The monitoring process helps me understand the condition of my trees and gives me confidence that my farm is being recognised as part of a larger sustainability effort.",
+  details: "Kwame Kissi has grown cashew in Jaman North for years, drawing on traditional farming knowledge. Like many smallholder farmers, he has faced limited access to clear farm data and tools to track performance over time.\n\nDuring SikaFields monitoring visits, field officers work with Kwame to identify selected trees with unique tags. Using mobile devices, they record each tree’s location, health, growth and environmental conditions, then sync the observations to the SikaFields platform for ongoing monitoring.\n\nThe records support transparent reporting, carbon-sequestration measurement and sustainable land-management work. They document field monitoring; they do not, by themselves, confirm independent verification or issuance of carbon credits.",
+  highlights: [
+    { label: "Activity", value: "Tree tagging" },
+    { label: "Records", value: "Mobile data" },
+    { label: "Focus", value: "Tree health" },
+  ],
+  initials: "KK",
+  gradient: "from-emerald-700 to-teal-800",
+  image: "/farmer-kwame-1.webp",
+  photos: [
+    { src: "/farmer-kwame-1.webp", alt: "Field monitoring team checking a tree on a cashew farm." },
+    { src: "/farmer-kwame-2.webp", alt: "Field team reviewing a marked tree and recording observations." },
+    { src: "/farmer-kwame-3.webp", alt: "Field officer measuring a tagged tree during farm monitoring." },
+  ],
 };
-
-const FARMER_STORIES: FarmerStory[] = [
-  {
-    id: 1,
-    name: "Kwame Kissi",
-    location: "Jaman North, Bono Region",
-    flag: "🇬🇭",
-    crop: "Cashew",
-    pullQuote: "The monitoring process helps me understand the condition of my trees and gives me confidence that my farm is being recognised as part of a larger sustainability effort.",
-    quote: "The monitoring process helps me understand the condition of my trees and gives me confidence that my farm is being recognised as part of a larger sustainability effort.",
-    details: "Kwame Kissi has grown cashew in Jaman North for years, drawing on traditional farming knowledge. Like many smallholder farmers, he has faced limited access to clear farm data and tools to track performance over time.\n\nDuring SikaFields monitoring visits, field officers work with Kwame to identify selected trees with unique tags. Using mobile devices, they record each tree’s location, health, growth and environmental conditions, then sync the observations to the SikaFields platform for ongoing monitoring.\n\nThe records support transparent reporting, carbon-sequestration measurement and sustainable land-management work. They document field monitoring; they do not, by themselves, confirm independent verification or issuance of carbon credits.",
-    highlights: [
-      { label: "Activity", value: "Tree tagging" },
-      { label: "Records", value: "Mobile data" },
-      { label: "Focus", value: "Tree health" },
-    ],
-    initials: "KK",
-    gradient: "from-emerald-700 to-teal-800",
-    bg: "bg-emerald-50",
-    tag: "Cashew monitoring",
-    image: "/farmer-kwame-1.webp",
-    photos: [
-      { src: "/farmer-kwame-1.webp", alt: "Field monitoring team checking a tree on a cashew farm." },
-      { src: "/farmer-kwame-2.webp", alt: "Field team reviewing a marked tree and recording observations." },
-      { src: "/farmer-kwame-3.webp", alt: "Field officer measuring a tagged tree during farm monitoring." },
-    ],
-    closingNote: "Monitoring records are not the same as verified or issued carbon credits.",
-  },
-  {
-    id: 5,
-    name: "Grace Wanjiku",
-    location: "Nyeri County",
-    flag: "🇰🇪",
-    age: 39,
-    crop: "Tea & Vegetables",
-    farmSize: "1.2 hectares",
-    co2: "9 tonnes/yr",
-    pullQuote: "SikaFields turned my land into a living investment.",
-    quote: "I was always told small farms can't compete. SikaFields proved that wrong. My land is certified, my credits are traded on the international market, and I get a fair share of the revenue. My husband jokes that our tea farm is now also a carbon farm. I tell him — it's both, and it's the future.",
-    earnings: "$380/yr extra",
-    initials: "GW",
-    gradient: "from-rose-500 to-pink-600",
-    bg: "bg-rose-50",
-    tag: "Forest Carbon",
-    image: "",
-  },
-  {
-    id: 6,
-    name: "Ravi Kumar",
-    location: "Rajasthan",
-    flag: "🇮🇳",
-    age: 52,
-    crop: "Wheat & Mustard",
-    farmSize: "4.1 hectares",
-    co2: "22 tonnes/yr",
-    pullQuote: "My dry land is now worth something to the whole world.",
-    quote: "Rajasthan is harsh land — drought is our companion. I never thought my farm could help fight climate change, but now I'm planting drought-resistant trees recommended by SikaFields' agronomists, sequestering carbon, and earning credits. My two sons who had moved to the city are thinking about coming back to farm.",
-    earnings: "$740/yr extra",
-    initials: "RK",
-    gradient: "from-sky-600 to-blue-700",
-    bg: "bg-sky-50",
-    tag: "Dryland Carbon",
-    image: "",
-  },
-];
 
 const TRUST_LOGOS = [
   "Verified Carbon Standard",
@@ -2323,180 +2257,11 @@ function ImpactMapSection() {
   );
 }
 
-function StoryCard({ story, index }: { story: FarmerStory; index: number }) {
-  const [flipped, setFlipped] = useState(false);
-  const hasPhoto = Boolean(story.image);
-  const toggleFlipped = () => setFlipped((value) => !value);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className="min-w-[320px] md:min-w-[360px] flex-shrink-0 snap-center cursor-pointer perspective-1000"
-      role="button"
-      tabIndex={0}
-      aria-pressed={flipped}
-      aria-label={flipped ? "Show front of farmer story" : "Read farmer story"}
-      onClick={toggleFlipped}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          toggleFlipped();
-        }
-      }}
-    >
-      <motion.div
-        className="relative w-full h-[460px] rounded-3xl"
-        animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        style={{ transformStyle: "preserve-3d" }}
-      >
-        {/* ── FRONT ── */}
-        <div className="absolute inset-0 rounded-3xl overflow-hidden bg-card border border-border shadow-lg shadow-black/5 backface-hidden flex flex-col">
-          {/* Image / Avatar header */}
-          <div className={cn("relative h-48 bg-gradient-to-br shrink-0", story.gradient)}>
-            {hasPhoto ? (
-              <img src={story.image} alt={story.photos?.[0]?.alt ?? story.name} loading="lazy" decoding="async" width="960" height="1280" className="w-full h-full object-cover object-top" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <span className="text-6xl font-display font-black text-white/20 select-none">{story.initials}</span>
-              </div>
-            )}
-            {/* Gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            {/* Tag */}
-            <span className="absolute top-4 right-4 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white text-xs font-bold border border-white/20">
-              {story.tag}
-            </span>
-            {/* Name overlay */}
-            <div className="absolute bottom-4 left-4 right-4">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">{story.flag}</span>
-                <div>
-                  <p className="text-white font-bold text-base leading-none">{story.name}{story.age ? `, ${story.age}` : ""}</p>
-                  <p className="text-white/60 text-xs mt-0.5">{story.location} · {story.crop}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Body */}
-          <div className="flex flex-col flex-1 p-6">
-            {/* Pull quote */}
-            <div className="flex-1">
-              <div className="text-4xl text-primary/20 font-serif leading-none mb-1 select-none">"</div>
-              <p className="text-foreground font-semibold text-base leading-snug italic">
-                {story.pullQuote}
-              </p>
-            </div>
-
-            {/* Stats row */}
-            <div className="grid grid-cols-3 gap-2 pt-4 mt-4 border-t border-border">
-              {story.highlights ? story.highlights.map((highlight, itemIndex) => (
-                <div key={highlight.label} className={cn("text-center", itemIndex === 1 && "border-x border-border")}>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-0.5">{highlight.label}</p>
-                  <p className="text-xs font-bold text-foreground leading-tight">{highlight.value}</p>
-                </div>
-              )) : (
-                <>
-                  <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-0.5">Earnings</p>
-                    <p className="text-sm font-bold text-primary">{story.earnings}</p>
-                  </div>
-                  <div className="text-center border-x border-border">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-0.5">CO₂</p>
-                    <p className="text-sm font-bold text-foreground">{story.co2}</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-0.5">Land</p>
-                    <p className="text-sm font-bold text-foreground leading-none">{story.farmSize?.split(" ")[0]}</p>
-                  </div>
-                </>
-              )}
-            </div>
-
-            <p className="text-[10px] text-muted-foreground text-center mt-3 opacity-50">Tap to read the story →</p>
-          </div>
-        </div>
-
-        {/* ── BACK (full quote) ── */}
-        <div
-          className="absolute inset-0 rounded-3xl overflow-hidden border border-border shadow-xl flex flex-col p-7 backface-hidden"
-          style={{ transform: "rotateY(180deg)", background: `linear-gradient(135deg, hsl(160 28% 6%), hsl(150 22% 12%))` }}
-        >
-          <div className="flex items-center gap-3 mb-5">
-            <div className={cn("w-12 h-12 rounded-2xl bg-gradient-to-br flex items-center justify-center shrink-0 text-white font-bold text-lg", story.gradient)}>
-              {story.initials}
-            </div>
-            <div>
-              <p className="text-white font-bold leading-none">{story.name}</p>
-              <p className="text-white/50 text-xs mt-0.5">{story.flag} {story.location}</p>
-            </div>
-            <span className="ml-auto px-2.5 py-1 rounded-full bg-primary/20 text-primary text-xs font-bold border border-primary/20">{story.tag}</span>
-          </div>
-
-          <div className="flex-1 min-h-0 overflow-y-auto">
-            {story.details ? (
-              <div className="space-y-3">
-                {story.details.split("\n\n").map((paragraph, paragraphIndex) => (
-                  <p key={paragraphIndex} className="text-white/80 text-sm leading-relaxed">{paragraph}</p>
-                ))}
-                <blockquote className="mt-3 border-l-2 border-primary/70 pl-3 text-white/90 text-sm leading-relaxed italic">
-                  “{story.quote}”
-                </blockquote>
-              </div>
-            ) : (
-              <>
-                <div className="text-5xl text-primary/30 font-serif leading-none mb-2 select-none">"</div>
-                <p className="text-white/80 text-sm leading-relaxed">{story.quote}</p>
-                <div className="text-5xl text-primary/30 font-serif leading-none text-right mt-2 select-none">"</div>
-              </>
-            )}
-          </div>
-
-          {story.photos && (
-            <div className="grid grid-cols-3 gap-2 mt-3" aria-label="Field photos">
-              {story.photos.map((photo) => (
-                <img
-                  key={photo.src}
-                  src={photo.src}
-                  alt={photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                  width="960"
-                  height="1280"
-                  className="w-full h-14 rounded-lg object-cover"
-                />
-              ))}
-            </div>
-          )}
-
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3 mt-3">
-            {story.closingNote ? (
-              <p className="text-[10px] text-white/65 leading-snug">{story.closingNote}</p>
-            ) : (
-              <div>
-                <p className="text-xs text-white/30 uppercase tracking-widest font-semibold mb-0.5">Additional income</p>
-                <p className="text-primary font-bold text-lg">{story.earnings}</p>
-              </div>
-            )}
-            <p className="shrink-0 text-[10px] text-white/30">Tap to flip back</p>
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
 function FarmerStories() {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const featured = FARMER_STORIES[0];
-  const rest = FARMER_STORIES.slice(1);
+  const featured = FEATURED_FARMER_STORY;
 
   return (
-    <section id="farmers" className="relative py-28 overflow-hidden bg-gradient-to-b from-[hsl(160_20%_97%)] to-[hsl(160_28%_6%)]">
+    <section id="farmers" className="relative pt-28 pb-20 overflow-hidden bg-gradient-to-b from-[hsl(160_20%_97%)] to-[hsl(160_28%_6%)]">
 
       {/* Ambient background elements */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -2522,11 +2287,11 @@ function FarmerStories() {
             <HeartHandshake className="w-3.5 h-3.5" /> Powered by Community
           </span>
           <h2 className="text-4xl md:text-6xl font-display font-black text-foreground mb-5 leading-tight">
-            Voices from<br />
+            A voice from<br />
             <span className="text-primary">the Field</span>
           </h2>
           <p className="text-muted-foreground text-xl max-w-2xl mx-auto leading-relaxed">
-            Real farmers sharing their success stories and the impact SikaFields has made on their lives and communities.
+            Meet Kwame Kissi, a cashew farmer in Jaman North, and see how SikaFields records farm activity in the field.
           </p>
         </motion.div>
 
@@ -2536,7 +2301,7 @@ function FarmerStories() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative rounded-[2.5rem] overflow-hidden mb-12 shadow-2xl shadow-black/20"
+          className="relative rounded-[2.5rem] overflow-hidden shadow-2xl shadow-black/20"
           style={{ minHeight: 420 }}
         >
           {/* Background image */}
@@ -2567,7 +2332,7 @@ function FarmerStories() {
                   {featured.initials}
                 </div>
                 <div>
-                  <p className="text-white font-bold text-lg">{featured.name}{featured.age ? `, ${featured.age}` : ""}</p>
+                  <p className="text-white font-bold text-lg">{featured.name}</p>
                   <p className="text-white/50 text-sm">{featured.flag} {translate(featured.location)} · {translate(featured.crop)}</p>
                 </div>
               </div>
@@ -2604,19 +2369,6 @@ function FarmerStories() {
             </div>
           </div>
         </motion.div>
-
-        {/* ── Story cards carousel ── */}
-        <div className="relative mb-16">
-          <div className="flex overflow-x-auto gap-5 pb-6 snap-x snap-mandatory"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {rest.map((story, i) => (
-              <StoryCard key={story.id} story={story} index={i} />
-            ))}
-          </div>
-          {/* Fade edges */}
-          <div className="absolute top-0 right-0 bottom-6 w-24 bg-gradient-to-l from-[hsl(160_28%_6%)] to-transparent pointer-events-none" />
-        </div>
 
       </div>
     </section>
